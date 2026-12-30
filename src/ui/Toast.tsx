@@ -11,7 +11,7 @@ type ToastProps = {
 export function Toast({ title, children, onClose, action }: ToastProps) {
   const ref = useRef<HTMLDivElement>(null);
 
-  // a popover sits in the top layer, so an open settings drawer cannot cover it
+  // a popover sits in the top layer, so open settings cannot cover it
   useEffect(() => ref.current?.showPopover(), []);
 
   return (

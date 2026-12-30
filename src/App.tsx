@@ -3,7 +3,7 @@ import { useLeaveWarning } from './device/useLeaveWarning.ts';
 import { useWakeLock } from './device/useWakeLock.ts';
 import { VIBRATION, vibrate } from './device/vibration.ts';
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx';
-import { SettingsDrawer } from './settings/SettingsDrawer.tsx';
+import { SettingsDialog } from './settings/SettingsDialog.tsx';
 import { useSettings } from './settings/useSettings.ts';
 import { TimerFace } from './timer/TimerFace.tsx';
 import { phaseAt } from './timer/phases.ts';
@@ -64,7 +64,7 @@ export function App() {
         <SettingsIcon className="size-6" />
       </CircleButton>
 
-      <SettingsDrawer
+      <SettingsDialog
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         settings={settings}

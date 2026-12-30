@@ -14,7 +14,7 @@ import { type Settings, DEFAULT_TIMERS, hasDefaultTimers } from './settings.ts';
 const PHASE_LIMITS = { min: 5, max: 1800 };
 const AUTO_STOP_MAX = 3600;
 
-type SettingsDrawerProps = {
+type SettingsDialogProps = {
   isOpen: boolean;
   onClose: () => void;
   settings: Settings;
@@ -23,7 +23,7 @@ type SettingsDrawerProps = {
   onResetTimer: () => void;
 };
 
-export function SettingsDrawer(props: SettingsDrawerProps) {
+export function SettingsDialog(props: SettingsDialogProps) {
   const { isOpen, onClose, settings, onChange, timerStatus, onResetTimer } = props;
   const [isAskingToReset, setIsAskingToReset] = useState(false);
 
@@ -34,9 +34,9 @@ export function SettingsDrawer(props: SettingsDrawerProps) {
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={onClose} aria-labelledby="settings-title" className="drawer">
-        <div className="flex h-full flex-col">
-          <header className="flex items-center justify-between border-b border-line px-6 py-4">
+      <Modal isOpen={isOpen} onClose={onClose} aria-labelledby="settings-title" className="settings">
+        <div className="flex min-h-0 flex-col">
+          <header className="flex items-center justify-between border-b border-line px-6 py-4 max-[400px]:px-4">
             <h2 id="settings-title" className="text-xl/7.5 font-semibold">
               Settings
             </h2>
@@ -50,7 +50,7 @@ export function SettingsDrawer(props: SettingsDrawerProps) {
             </button>
           </header>
 
-          <div className="grow overflow-y-auto px-6 py-2">
+          <div className="grow overflow-y-auto px-6 py-2 max-[400px]:px-4">
             <h3 className="mt-2 mb-4 text-xl/7.5 font-medium">Timers</h3>
             <DurationField
               title="Heating timer"
@@ -114,17 +114,18 @@ export function SettingsDrawer(props: SettingsDrawerProps) {
               onChange={(vibrations) => onChange({ vibrations })}
               isDisabled={!isVibrationSupported()}
             />
+
+            <button
+              type="button"
+              disabled={hasDefaultTimers(settings)}
+              onClick={() => changeTimers(DEFAULT_TIMERS)}
+              className="outline-button my-4"
+            >
+              Reset timers
+            </button>
           </div>
 
-          {!hasDefaultTimers(settings) && (
-            <div className="px-6 py-4">
-              <button type="button" onClick={() => changeTimers(DEFAULT_TIMERS)} className="outline-button">
-                Reset timers
-              </button>
-            </div>
-          )}
-
-          <footer className="flex items-center justify-between border-t border-line px-6 py-2">
+          <footer className="flex items-center justify-between border-t border-line px-6 py-2 max-[400px]:px-4">
             <span className="text-xs">Version: {version}</span>
             <a href="https://github.com/slavikdenis/vape-timer" target="_blank" aria-label="Source on GitHub">
               <GithubIcon className="size-7.5 fill-white" />

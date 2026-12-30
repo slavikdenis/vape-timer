@@ -80,7 +80,7 @@
     @apply h-10 cursor-pointer rounded-md px-4 font-semibold transition-colors;
   }
   .outline-button {
-    @apply w-full cursor-pointer rounded-[0.6em] border-2 border-white p-4 leading-none font-bold text-white uppercase transition-colors hover:bg-page/50;
+    @apply w-full cursor-pointer rounded-[0.6em] border-2 border-white p-4 leading-none font-bold text-white uppercase transition not-disabled:hover:bg-page/50 disabled:cursor-not-allowed disabled:opacity-30;
   }
   .icon-button {
     @apply inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/8;
@@ -121,54 +121,56 @@
   }
 
   /* a dialog leaves the way it came: same distance, and ease-in mirrors ease-out */
-  .drawer,
+  .settings,
   .alert,
   .toast,
-  .drawer::backdrop,
+  .settings::backdrop,
   .alert::backdrop {
-    transition-property: translate, opacity, background-color;
+    transition-property: translate, scale, opacity, background-color;
     transition-duration: 0.25s;
     transition-timing-function: ease-out;
   }
-  .drawer {
-    @apply my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md bg-panel text-ink shadow-2xl;
+  /* a sheet at the bottom of a narrow screen, a centered modal on a wide one */
+  .settings {
+    @apply mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none flex-col overflow-hidden rounded-t-2xl bg-panel pb-[env(safe-area-inset-bottom)] text-ink shadow-2xl open:flex;
+    @apply sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-xl sm:pb-0;
   }
   .alert {
-    @apply mx-auto mt-16 w-full max-w-md rounded-md bg-panel text-ink shadow-2xl;
+    @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-panel text-ink shadow-2xl;
   }
   .toast {
     @apply inset-x-0 top-2 bottom-auto mx-auto w-[calc(100%-1rem)] max-w-md items-start gap-3 rounded-md bg-[#2c4356] px-4 py-3 text-ink shadow-lg open:flex;
   }
-  .drawer::backdrop,
+  .settings::backdrop,
   .alert::backdrop {
     background-color: rgb(0 0 0 / 0.48);
   }
 
-  .drawer[data-closing],
+  .settings[data-closing],
   .alert[data-closing],
-  .drawer[data-closing]::backdrop,
+  .settings[data-closing]::backdrop,
   .alert[data-closing]::backdrop {
     transition-timing-function: ease-in;
   }
-  .drawer[data-closing] {
-    translate: 100% 0;
+  .settings[data-closing] {
+    @apply max-sm:translate-y-full sm:scale-95 sm:opacity-0;
   }
   .alert[data-closing] {
     opacity: 0;
   }
-  .drawer[data-closing]::backdrop,
+  .settings[data-closing]::backdrop,
   .alert[data-closing]::backdrop {
     background-color: transparent;
   }
   @starting-style {
-    .drawer {
-      translate: 100% 0;
+    .settings {
+      @apply max-sm:translate-y-full sm:scale-95 sm:opacity-0;
     }
     .alert,
     .toast {
       opacity: 0;
     }
-    .drawer::backdrop,
+    .settings::backdrop,
     .alert::backdrop {
       background-color: transparent;
     }

@@ -91,7 +91,7 @@ test('puts changed timers back to their defaults', async ({ page }) => {
   await button(page, 'Reset timers').click();
   await expect(duration(page, 'Heating timer')).toHaveText('00:30');
   await expect(duration(page, 'Blaze timer')).toHaveText('00:15');
-  await expect(button(page, 'Reset timers')).toBeHidden();
+  await expect(button(page, 'Reset timers')).toBeDisabled();
 });
 
 test('auto stop can be switched on and ends the session', async ({ page }) => {
@@ -232,37 +232,99 @@ test('the ring drains with the clock, holds while paused and refills for the nex
   expect(await drained()).toBeLessThan(0.2);
 });
 
+/** Position, size and opacity of the settings, sampled until they are gone. */
+const watchClosing = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ top: number; opacity: number }[]>((resolve) => {
+        const dialog = document.querySelector('dialog[open]');
+        const seen: { top: number; opacity: number }[] = [];
+        const observe = () => {
+          if (!dialog?.checkVisibility()) return resolve(seen);
+          seen.push({
+            top: Math.round(dialog.getBoundingClientRect().top),
+            opacity: Number(getComputedStyle(dialog).opacity),
+          });
+          setTimeout(observe, 10);
+        };
+        observe();
+      }),
+  );
+
+const boxOf = async (page: Page) => {
+  const box = await settings(page).boundingBox();
+  if (!box) throw new Error('settings are not visible');
+  return box;
+};
+
 for (const close of ['the close button', 'Escape']) {
-  test(`settings slide out to the right when closed with ${close}`, async ({ page }) => {
+  test(`on a narrow screen settings are a bottom sheet that slides down when closed with ${close}`, async ({
+    page,
+  }) => {
     await page.goto('/');
     await button(page, 'Open settings').click();
     await expect(settings(page)).toBeInViewport({ ratio: 1 });
 
-    const positions = page.evaluate(
-      () =>
-        new Promise<number[]>((resolve) => {
-          const drawer = document.querySelector('dialog[open]');
-          const seen: number[] = [];
-          const observe = () => {
-            if (!drawer?.checkVisibility()) return resolve(seen);
-            seen.push(Math.round(drawer.getBoundingClientRect().x));
-            setTimeout(observe, 10);
-          };
-          observe();
-        }),
-    );
+    const { width, height } = page.viewportSize()!;
+    await expect.poll(async () => (await boxOf(page)).y + (await boxOf(page)).height).toBeCloseTo(height, 0);
+    const sheet = await boxOf(page);
+    expect(sheet.width).toBeCloseTo(width, 0);
+    expect(sheet.y).toBeGreaterThan(height * 0.1);
+
+    const closing = watchClosing(page);
     if (close === 'Escape') await page.keyboard.press('Escape');
     else await button(page, 'Close settings').click();
 
-    const seen = await positions;
-    const width = page.viewportSize()?.width ?? 0;
-    expect(seen).toEqual(seen.toSorted((a, b) => a - b));
-    expect(seen.some((x) => x > width * 0.1 && x < width * 0.6)).toBe(true);
-    expect(seen.at(-1)).toBeGreaterThan(width * 0.6);
+    const tops = (await closing).map(({ top }) => top);
+    expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+    expect(tops.some((top) => top > sheet.y + sheet.height * 0.1 && top < sheet.y + sheet.height * 0.6)).toBe(
+      true,
+    );
+    expect(tops.at(-1)).toBeGreaterThan(sheet.y + sheet.height * 0.6);
   });
 }
 
-test('settings opened again while they slide out stay open', async ({ page }) => {
+test('on a wide screen settings are a centered modal that fades out', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await button(page, 'Open settings').click();
+  await expect(settings(page)).toHaveCSS('opacity', '1');
+
+  const modal = await boxOf(page);
+  expect(modal.x + modal.width / 2).toBeCloseTo(640, 0);
+  expect(modal.y + modal.height / 2).toBeCloseTo(400, 0);
+  expect(modal.width).toBeLessThan(500);
+
+  const closing = watchClosing(page);
+  await button(page, 'Close settings').click();
+  expect((await closing).some(({ opacity }) => opacity > 0.1 && opacity < 0.9)).toBe(true);
+});
+
+test('settings fit a phone held sideways, with every field reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.goto('/');
+  await button(page, 'Open settings').click();
+  await expect(settings(page)).toBeInViewport({ ratio: 1 });
+  const vibrations = page.getByRole('switch', { name: 'Vibrations' });
+  await vibrations.uncheck();
+  await expect(vibrations).toBeInViewport({ ratio: 1 });
+});
+
+test('changing a timer does not move the buttons under the finger', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Open settings').click();
+  await expect(settings(page)).toBeInViewport({ ratio: 1 });
+  const increase = button(page, 'Increase Blaze timer');
+  await increase.click();
+  const before = await increase.boundingBox();
+  await button(page, 'Reset timers').click();
+  await increase.click();
+  expect(await increase.boundingBox()).toEqual(before);
+  await button(page, 'Reset timers').click();
+  expect(await increase.boundingBox()).toEqual(before);
+});
+
+test('settings opened again while they close stay open', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Open settings').click();
   await expect(settings(page)).toBeInViewport({ ratio: 1 });

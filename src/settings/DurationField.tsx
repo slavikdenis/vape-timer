@@ -28,7 +28,7 @@ export function DurationField(props: DurationFieldProps) {
       </span>
       {children}
       <div
-        className={`flex h-10 w-[142px] items-center justify-between rounded-md border border-line px-[7px] ${isDisabled ? 'opacity-40' : ''}`}
+        className={`flex h-10 w-[142px] items-center justify-between rounded-md border border-line px-[7px] max-[400px]:w-[126px] ${isDisabled ? 'opacity-40' : ''}`}
       >
         <button
           type="button"

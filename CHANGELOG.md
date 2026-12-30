@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Rebuilt on Vite, React 19 and Tailwind CSS instead of Next.js and Chakra UI. Saved settings carry over.
+- Settings open as a bottom sheet on narrow screens and as a centered modal on wide ones.
 - A new version is offered in a message inside the app, and never while a session is running.
 
 ## [v1.4.0](https://github.com/slavikdenis/vape-timer/compare/v1.1.0...v1.4.0)
