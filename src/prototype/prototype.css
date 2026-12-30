@@ -72,6 +72,11 @@
   pointer-events: none;
   color: var(--tone);
 }
+@property --tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff5fa8;
+}
 @property --tone {
   syntax: '<color>';
   inherits: true;
@@ -82,7 +87,12 @@
 .aurora {
   container-type: size;
   overflow: hidden;
-  transition: --tone 1.2s;
+  transition:
+    --tone 1.2s,
+    --tint 1.2s;
+}
+.proto[data-phase='blaze'] .aurora {
+  --tint: #38b6ff;
 }
 .aurora i {
   --reach-x: 48cqw;
@@ -97,31 +107,31 @@
   background: radial-gradient(closest-side, var(--blob, var(--tone)), transparent);
   opacity: 0.38;
   animation:
-    wander-x 13s ease-in-out infinite alternate,
-    wander-y 9s ease-in-out infinite alternate,
-    swell 7s ease-in-out infinite alternate;
+    wander-x 26s ease-in-out infinite alternate,
+    wander-y 19s ease-in-out infinite alternate,
+    swell 14s ease-in-out infinite alternate;
 }
 .aurora i:nth-child(2) {
   --blob: #6f86ff;
   opacity: 0.28;
-  animation-duration: 17s, 12s, 10s;
-  animation-delay: -9s, -3s, 0s;
+  animation-duration: 34s, 25s, 20s;
+  animation-delay: -18s, -6s, 0s;
   animation-direction: alternate-reverse;
 }
 .aurora i:nth-child(3) {
-  --blob: color-mix(in oklch, var(--tone), #ff5fa8 45%);
+  --blob: color-mix(in oklab, var(--tone), var(--tint) 50%);
   width: 85cqmin;
   margin: -42.5cqmin;
   opacity: 0.26;
-  animation-duration: 10s, 15s, 8s;
-  animation-delay: -4s, -11s, -2s;
+  animation-duration: 21s, 30s, 16s;
+  animation-delay: -8s, -22s, -4s;
 }
 .aurora i:nth-child(4) {
   width: 70cqmin;
   margin: -35cqmin;
   opacity: 0.3;
-  animation-duration: 15s, 11s, 6s;
-  animation-delay: -12s, -7s, -5s;
+  animation-duration: 29s, 22s, 12s;
+  animation-delay: -24s, -14s, -10s;
   animation-direction: alternate-reverse, alternate, alternate;
 }
 @keyframes wander-x {
@@ -259,7 +269,7 @@ li:not(:last-child) > .profile-row {
 .va-ring {
   position: relative;
   align-self: center;
-  width: min(84vw, 56dvh, 420px);
+  width: min(60vw, 42dvh, 300px);
   aspect-ratio: 1;
   border-radius: 50%;
 }
