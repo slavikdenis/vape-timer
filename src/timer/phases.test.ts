@@ -21,10 +21,9 @@ describe('phaseAt', () => {
     },
   );
 
-  it('reports how much of the current phase is left as a fraction', () => {
-    expect(phaseAt(...seconds(0, 30, 15)).fractionLeft).toBe(1);
-    expect(phaseAt(...seconds(15, 30, 15)).fractionLeft).toBe(0.5);
-    expect(phaseAt(...seconds(42, 30, 15)).fractionLeft).toBeCloseTo(0.2);
+  it('reports how long the current phase is in total', () => {
+    expect(phaseAt(...seconds(15, 30, 15)).phaseMs).toBe(30_000);
+    expect(phaseAt(...seconds(42, 30, 15)).phaseMs).toBe(15_000);
   });
 });
 

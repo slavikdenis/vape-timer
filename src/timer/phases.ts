@@ -10,7 +10,7 @@ export function phaseAt(elapsedMs: number, { heatingMs, blazeMs }: RoundLengths)
   const phase: Phase = isHeating ? 'HEATING' : 'BLAZE';
   const leftMs = isHeating ? heatingMs - intoRound : roundMs - intoRound;
 
-  return { phase, leftMs, fractionLeft: leftMs / (isHeating ? heatingMs : blazeMs) };
+  return { phase, leftMs, phaseMs: isHeating ? heatingMs : blazeMs };
 }
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');

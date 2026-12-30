@@ -46,7 +46,12 @@ export function TimerFace({ status, elapsedMs, current, onStart, onPause, onRese
         </p>
       </div>
 
-      <ProgressRing fraction={current.fractionLeft} className={ring} />
+      <ProgressRing
+        phaseMs={current.phaseMs}
+        leftMs={current.leftMs}
+        isRunning={isRunning}
+        className={ring}
+      />
       <div className="absolute inset-0 grid place-items-center">
         <Breathing isPaused={!isRunning}>
           <Icon className="size-15" />

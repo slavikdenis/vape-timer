@@ -9,6 +9,7 @@
   --color-panel: #2d3748;
   --color-ink: rgb(255 255 255 / 0.92);
   --color-line: rgb(255 255 255 / 0.16);
+  --color-track: color-mix(in srgb, #718096 10%, #1a202c);
   --color-muted: #718096;
   --color-brand: #38a169;
   --color-brand-dark: #2f855a;
@@ -20,11 +21,41 @@
   --color-info: #90cdf4;
 
   --animate-breathe: breathe 2s ease-in-out infinite alternate;
+  --animate-ring-left: ring-left linear both;
+  --animate-ring-right: ring-right linear both;
+  --animate-ring-tip: ring-tip linear both;
   --animate-appear: appear 0.2s ease-out;
 
   @keyframes breathe {
     to {
       transform: scale(0.8);
+    }
+  }
+  /* the right cover waits two degrees further, or its edge would show at the bottom of the ring */
+  @keyframes ring-left {
+    from {
+      transform: rotate(360deg);
+    }
+    50%,
+    to {
+      transform: rotate(180deg);
+    }
+  }
+  @keyframes ring-right {
+    from,
+    49.44% {
+      transform: rotate(182deg);
+    }
+    to {
+      transform: rotate(0deg);
+    }
+  }
+  @keyframes ring-tip {
+    from {
+      transform: rotate(360deg);
+    }
+    to {
+      transform: rotate(0deg);
     }
   }
   @keyframes appear {
@@ -70,15 +101,42 @@
     @apply checked:before:mb-0.5 checked:before:h-2.5 checked:before:w-1.5 checked:before:rotate-45 checked:before:border-r-2 checked:before:border-b-2 checked:before:border-page;
   }
 
-  /* dialogs and popovers animate both ways: `allow-discrete` keeps them painted while they leave */
+  .ring-progress {
+    @apply relative size-[170px];
+
+    > div {
+      @apply absolute inset-y-0 w-1/2 overflow-hidden;
+    }
+    svg {
+      @apply absolute top-0 size-[170px] max-w-none fill-none;
+      stroke-width: 8;
+      stroke-linecap: round;
+    }
+    div > svg {
+      stroke-linecap: butt;
+    }
+    svg[style] {
+      will-change: transform;
+    }
+  }
+
+  /* `allow-discrete` keeps a closing dialog painted until it has left; ease-in mirrors ease-out */
   .drawer,
   .alert,
-  .toast {
-    transition:
-      translate 0.25s ease-out,
-      opacity 0.2s ease-out,
-      display 0.25s allow-discrete,
-      overlay 0.25s allow-discrete;
+  .toast,
+  .drawer::backdrop,
+  .alert::backdrop {
+    transition-property: translate, opacity, background-color, display, overlay;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in;
+    transition-behavior: allow-discrete;
+  }
+  .drawer[open],
+  .alert[open],
+  .toast:popover-open,
+  .drawer[open]::backdrop,
+  .alert[open]::backdrop {
+    transition-timing-function: ease-out;
   }
   .drawer {
     @apply my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md translate-x-full bg-panel text-ink shadow-2xl open:translate-x-0;
@@ -91,7 +149,11 @@
   }
   .drawer::backdrop,
   .alert::backdrop {
-    background: rgb(0 0 0 / 0.48);
+    background-color: transparent;
+  }
+  .drawer[open]::backdrop,
+  .alert[open]::backdrop {
+    background-color: rgb(0 0 0 / 0.48);
   }
   @starting-style {
     .drawer[open] {
@@ -100,6 +162,10 @@
     .alert[open],
     .toast:popover-open {
       opacity: 0;
+    }
+    .drawer[open]::backdrop,
+    .alert[open]::backdrop {
+      background-color: transparent;
     }
   }
 

@@ -202,3 +202,56 @@ test('the icon keeps breathing evenly through pause, resume and a phase change',
   expect(afterPhaseChange.state).toBe('running');
   expect(afterPhaseChange.time).toBeGreaterThanOrEqual(paused.time);
 });
+
+test('the ring drains with the clock, holds while paused and refills for the next phase', async ({
+  page,
+}) => {
+  await open(page);
+  await button(page, 'Start timer').click();
+
+  /** How far the end of the arc has travelled, as a share of the phase. */
+  const drained = () =>
+    page.evaluate(() => {
+      const tip = document
+        .getAnimations()
+        .find((candidate) => (candidate as CSSAnimation).animationName === 'ring-tip');
+      return tip?.effect?.getComputedTiming().progress ?? -1;
+    });
+
+  await pass(page, 15_000);
+  expect(await drained()).toBeCloseTo(0.5, 1);
+
+  await button(page, 'Pause timer').click();
+  const paused = await drained();
+  await expect(button(page, 'Resume timer')).toBeVisible();
+  expect(await drained()).toBe(paused);
+
+  await button(page, 'Resume timer').click();
+  await pass(page, 16_000);
+  await expect(page.getByText('blaze phase', { exact: true })).toBeVisible();
+  expect(await drained()).toBeLessThan(0.2);
+});
+
+test('settings leave the way they came: sliding out while the backdrop fades', async ({ page }) => {
+  await page.goto('/');
+
+  const transitionsAfter = (name: string) =>
+    page.evaluate(async (label) => {
+      document.querySelector<HTMLElement>(`[aria-label="${label}"]`)?.click();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      return document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map(({ transitionProperty, effect }) => {
+          const { pseudoElement } = effect as KeyframeEffect;
+          return `${pseudoElement ?? 'drawer'} ${transitionProperty} ${effect?.getTiming().easing}`;
+        });
+    }, name);
+
+  const opening = ['drawer translate ease-out', '::backdrop background-color ease-out'];
+  const closing = ['drawer translate ease-in', '::backdrop background-color ease-in'];
+  expect(await transitionsAfter('Open settings')).toEqual(expect.arrayContaining(opening));
+  await expect(settings(page)).toBeInViewport({ ratio: 1 });
+  expect(await transitionsAfter('Close settings')).toEqual(expect.arrayContaining(closing));
+  await expect(settings(page)).toBeHidden();
+});
