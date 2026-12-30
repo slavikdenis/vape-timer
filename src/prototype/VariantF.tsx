@@ -32,7 +32,7 @@ export function VariantF({ app }: VariantProps) {
 
       <Stage app={app}>
         <span className="hf-light" style={{ transform: `scale(${0.42 + 0.5 * fullness(timer)})` }} />
-        <Ring profile={profile} at={timer.roundProgress} hasMarker={!isIdle} />
+        <Ring share={timer.share} phase={timer.phase} width={6} />
         <span className="hy-center">
           {isIdle ? (
             <PlayIcon className="ml-2 size-16" />

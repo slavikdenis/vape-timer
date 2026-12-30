@@ -14,7 +14,7 @@ export function VariantH({ app }: VariantProps) {
     <div className="hy hh" data-open={isOpen && isIdle}>
       <Stage app={app}>
         <span className="hh-glow" style={{ opacity: 0.12 + 0.88 * fullness(timer) }} />
-        <Ring profile={profile} at={timer.roundProgress} hasMarker={!isIdle} width={3} gap={0.012} />
+        <Ring share={timer.share} phase={timer.phase} width={4} />
         <span className="hy-center">
           <small>{isIdle ? 'Tap to start' : wordFor(timer)}</small>
           <b>{timer.left}</b>

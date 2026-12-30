@@ -1,43 +1,31 @@
 import type { ReactNode } from 'react';
-import { type Profile, type Prototype, clock } from './model.ts';
+import { type Prototype, clock } from './model.ts';
 
-/** Pieces the round-two mixes share: A's ring, D's light, E's track. */
+/** Pieces the round-two mixes share: one full ring per phase, D's light, E's track. */
 
 const RADIUS = 110;
-const point = (share: number) => {
-  const angle = share * 2 * Math.PI;
-  return [120 + RADIUS * Math.sin(angle), 120 - RADIUS * Math.cos(angle)] as const;
-};
-const arc = (from: number, to: number) =>
-  to > from
-    ? `M${point(from).join(' ')}A${RADIUS} ${RADIUS} 0 ${to - from > 0.5 ? 1 : 0} 1 ${point(to).join(' ')}`
-    : '';
 
-type RingProps = { profile: Profile; at?: number; hasMarker?: boolean; width?: number; gap?: number };
+type RingProps = { share?: number; phase?: 'heat' | 'blaze'; width?: number };
 
-export function Ring({ profile, at = 0, hasMarker = false, width = 5, gap = 0.016 }: RingProps) {
-  const share = profile.heat / (profile.heat + profile.blaze);
-  const heat = [gap, share - gap] as const;
-  const blaze = [share + gap, 1 - gap] as const;
-  const [x, y] = point(at);
-
-  return (
-    <svg
-      viewBox="0 0 240 240"
-      fill="none"
-      strokeLinecap="round"
-      strokeWidth={width}
-      className="hy-ring"
-      aria-hidden
-    >
-      <path d={arc(...heat)} stroke="var(--heat)" opacity={0.22} />
-      <path d={arc(...blaze)} stroke="var(--blaze)" opacity={0.22} />
-      <path d={arc(Math.max(heat[0], at), heat[1])} stroke="var(--heat)" />
-      <path d={arc(Math.max(blaze[0], at), blaze[1])} stroke="var(--blaze)" />
-      {hasMarker && <circle r={width + 1.5} cx={x} cy={y} fill="#fff" />}
-    </svg>
-  );
-}
+/** One full circle per phase: it drains to nothing, then the next phase starts with a full one. */
+export const Ring = ({ share = 1, phase = 'heat', width = 6 }: RingProps) => (
+  <svg viewBox="0 0 240 240" fill="none" strokeWidth={width} className="hy-ring" aria-hidden>
+    <g key={phase} stroke={`var(--${phase})`} className="hy-ring-phase">
+      <circle cx={120} cy={120} r={RADIUS} opacity={0.16} />
+      {share > 0.001 && (
+        <circle
+          cx={120}
+          cy={120}
+          r={RADIUS}
+          pathLength={1}
+          strokeDasharray={`${share} 2`}
+          strokeLinecap={share < 1 ? 'round' : 'butt'}
+          transform="rotate(-90 120 120)"
+        />
+      )}
+    </g>
+  </svg>
+);
 
 export function Track({ app, shown = 6 }: { app: Prototype; shown?: number }) {
   const { timer, profile } = app;

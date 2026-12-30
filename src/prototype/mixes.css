@@ -451,3 +451,19 @@
     width: min(44vw, 76dvh);
   }
 }
+
+.hy-ring-phase {
+  animation: ring-refill 0.35s ease-out;
+}
+@keyframes ring-refill {
+  from {
+    opacity: 0;
+  }
+}
+.hi-mini > * {
+  grid-area: 1 / 1;
+}
+.hi-mini small {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}

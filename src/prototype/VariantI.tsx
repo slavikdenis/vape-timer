@@ -30,7 +30,7 @@ export function VariantI({ app }: VariantProps) {
           />
         ))}
         <span className="hi-ringbox">
-          <Ring profile={profile} at={timer.roundProgress} hasMarker={!isIdle} width={7} gap={0.024} />
+          <Ring share={timer.share} phase={timer.phase} width={7} />
           <span className="hi-disc" style={{ transform: `scale(${0.3 + 0.56 * fullness(timer)})` }} />
           <span className="hy-center">
             <b>{timer.left}</b>
@@ -50,7 +50,8 @@ export function VariantI({ app }: VariantProps) {
                 onClick={() => app.selectProfile(one.id)}
               >
                 <span className="hi-mini">
-                  <Ring profile={one} width={22} gap={0.055} />
+                  <Ring width={14} />
+                  <small>{one.heat}</small>
                 </span>
                 {one.name}
               </button>

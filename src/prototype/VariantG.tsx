@@ -50,11 +50,9 @@ export function VariantG({ app }: VariantProps) {
                   style={{ transform: `scale(${isCurrent && !isIdle ? 0.4 + 0.6 * fullness(timer) : 0})` }}
                 />
                 <Ring
-                  profile={one}
-                  at={isCurrent ? timer.roundProgress : 0}
-                  hasMarker={isCurrent && !isIdle}
-                  width={9}
-                  gap={0.026}
+                  share={isCurrent ? timer.share : 1}
+                  phase={isCurrent ? timer.phase : 'heat'}
+                  width={10}
                 />
                 <span className="hy-center">
                   {isCurrent && !isIdle ? (

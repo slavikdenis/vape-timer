@@ -74,8 +74,10 @@ export function usePrototype(speed: number, defaultBackground: Background) {
     timer: {
       status: isRunning ? ('running' as const) : elapsed > 0 ? ('paused' as const) : ('idle' as const),
       phase: isHeating ? ('heat' as const) : ('blaze' as const),
-      /** Whole seconds left, counted like a countdown: the last second reads 1. */
-      left: Math.ceil(length - into),
+      /** Whole seconds left; reaches 0 together with the ring, as in the app today. */
+      left: Math.floor(length - into),
+      /** What is left of the phase, 1 to 0: every phase has the full circle to itself. */
+      share: 1 - into / length,
       /** 0 to 1 through the current phase. */
       progress: into / length,
       /** 0 to 1 through the current round. */
