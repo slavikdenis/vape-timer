@@ -132,8 +132,8 @@
   }
   /* a sheet at the bottom of a narrow screen, a centered modal on a wide one */
   .settings {
-    @apply mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none flex-col overflow-hidden rounded-t-2xl bg-panel pb-[env(safe-area-inset-bottom)] text-ink shadow-2xl open:flex;
-    @apply sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-xl sm:pb-0;
+    @apply mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none flex-col overflow-hidden rounded-t-2xl bg-panel text-ink shadow-2xl open:flex;
+    @apply sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-xl;
   }
   .alert {
     @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-panel text-ink shadow-2xl;

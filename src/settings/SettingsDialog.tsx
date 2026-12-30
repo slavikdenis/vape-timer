@@ -127,7 +127,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
             </button>
           </div>
 
-          <footer className="flex items-center justify-between border-t border-line px-6 py-2 max-[400px]:px-4">
+          <footer className="flex items-center justify-between border-t border-line px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom)-0.75rem)] max-[400px]:px-4">
             <span className="text-xs">Version: {version}</span>
             <a href="https://github.com/slavikdenis/vape-timer" target="_blank" aria-label="Source on GitHub">
               <GithubIcon className="size-7.5 fill-white" />

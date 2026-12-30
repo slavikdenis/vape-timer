@@ -336,6 +336,21 @@ test('settings opened again while they close stay open', async ({ page }) => {
   await expect(settings(page)).toBeInViewport({ ratio: 1 });
 });
 
+test('the gesture bar of a phone adds little space below the settings', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium can pretend to have a gesture bar');
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 24 } });
+  await page.goto('/');
+  await button(page, 'Open settings').click();
+  await expect(settings(page)).toBeInViewport({ ratio: 1 });
+
+  const sheet = await boxOf(page);
+  const link = (await page.getByRole('link', { name: 'Source on GitHub' }).boundingBox())!;
+  const gap = sheet.y + sheet.height - (link.y + link.height);
+  expect(gap).toBeGreaterThanOrEqual(8);
+  expect(gap).toBeLessThanOrEqual(12);
+});
+
 test.describe('swiping the settings sheet', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'touch input needs the Chromium protocol');
 
