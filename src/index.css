@@ -79,8 +79,8 @@
   .button {
     @apply h-10 cursor-pointer rounded-md px-4 font-semibold transition-colors;
   }
-  .outline-button {
-    @apply w-full cursor-pointer rounded-[0.6em] border-2 border-white p-4 leading-none font-bold text-white uppercase transition not-disabled:hover:bg-page/50 disabled:cursor-not-allowed disabled:opacity-30;
+  .small-button {
+    @apply h-7.5 cursor-pointer touch-manipulation rounded-md border border-line px-3 text-sm font-medium transition not-disabled:hover:bg-white/8 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .icon-button {
     @apply inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/8;

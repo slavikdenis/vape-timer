@@ -53,7 +53,18 @@ export function SettingsDialog(props: SettingsDialogProps) {
           </header>
 
           <div data-scroll className="grow overflow-y-auto px-6 py-2 max-[400px]:px-4">
-            <h3 className="mt-2 mb-4 text-xl/7.5 font-medium">Timers</h3>
+            <div className="mt-2 mb-4 flex items-center justify-between">
+              <h3 className="text-xl/7.5 font-medium">Timers</h3>
+              <button
+                type="button"
+                aria-label="Reset timers"
+                disabled={hasDefaultTimers(settings)}
+                onClick={() => changeTimers(DEFAULT_TIMERS)}
+                className="small-button"
+              >
+                Reset
+              </button>
+            </div>
             <DurationField
               title="Heating timer"
               help={
@@ -116,15 +127,6 @@ export function SettingsDialog(props: SettingsDialogProps) {
               onChange={(vibrations) => onChange({ vibrations })}
               isDisabled={!isVibrationSupported()}
             />
-
-            <button
-              type="button"
-              disabled={hasDefaultTimers(settings)}
-              onClick={() => changeTimers(DEFAULT_TIMERS)}
-              className="outline-button my-4"
-            >
-              Reset timers
-            </button>
           </div>
 
           <footer className="flex items-center justify-between border-t border-line px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom)-0.75rem)] max-[400px]:px-4">

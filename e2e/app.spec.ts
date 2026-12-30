@@ -310,6 +310,16 @@ test('settings fit a phone held sideways, with every field reachable', async ({ 
   await expect(vibrations).toBeInViewport({ ratio: 1 });
 });
 
+test('the reset button sits in the row of the timers title', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Open settings').click();
+  await expect(settings(page)).toBeInViewport({ ratio: 1 });
+  const title = (await page.getByRole('heading', { name: 'Timers', exact: true }).boundingBox())!;
+  const reset = (await button(page, 'Reset timers').boundingBox())!;
+  expect(reset.y + reset.height / 2).toBeCloseTo(title.y + title.height / 2, 0);
+  expect(reset.width).toBeLessThan(100);
+});
+
 test('changing a timer does not move the buttons under the finger', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Open settings').click();
