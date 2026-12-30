@@ -23,7 +23,7 @@ export function VariantA({ app }: VariantProps) {
         data-status={timer.status}
         className="va-ring"
       >
-        <Ring share={timer.share} phase={timer.phase} width={5} />
+        <Ring share={timer.share} phase={timer.phase} width={10} />
         <span className="va-center">
           {isIdle ? (
             <PlayIcon className="ml-2 size-16" />
