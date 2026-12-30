@@ -174,3 +174,31 @@ test('works offline after the first visit', async ({ page, context }) => {
   await pass(page, 3_000);
   await expect(totalTime(page)).toHaveText('00:03');
 });
+
+test('the icon keeps breathing evenly through pause, resume and a phase change', async ({ page }) => {
+  await store(page, { heatingTime: 5, blazeTime: 5 });
+  await open(page);
+  await button(page, 'Start timer').click();
+  await pass(page, 1_000);
+
+  const breath = () =>
+    page.evaluate(() => {
+      const animation = document
+        .getAnimations()
+        .find((candidate) => (candidate as CSSAnimation).animationName === 'breathe');
+      return { state: animation?.playState, time: Number(animation?.currentTime ?? 0) };
+    });
+  await expect.poll(async () => (await breath()).time).toBeGreaterThan(500);
+
+  await button(page, 'Pause timer').click();
+  const paused = await breath();
+  expect(paused.state).toBe('paused');
+  expect(paused.time).toBeGreaterThan(500);
+
+  await button(page, 'Resume timer').click();
+  await pass(page, 5_000);
+  await expect(page.getByText('blaze phase', { exact: true })).toBeVisible();
+  const afterPhaseChange = await breath();
+  expect(afterPhaseChange.state).toBe('running');
+  expect(afterPhaseChange.time).toBeGreaterThanOrEqual(paused.time);
+});

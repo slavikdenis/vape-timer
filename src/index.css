@@ -19,11 +19,11 @@
   --color-danger-soft: #feb2b2;
   --color-info: #90cdf4;
 
-  --animate-breathe: breathe 4s ease infinite;
+  --animate-breathe: breathe 2s ease-in-out infinite alternate;
   --animate-appear: appear 0.2s ease-out;
 
   @keyframes breathe {
-    50% {
+    to {
       transform: scale(0.8);
     }
   }

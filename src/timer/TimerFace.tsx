@@ -1,5 +1,6 @@
 import { CircleButton } from '../ui/CircleButton.tsx';
 import { FireIcon, PauseIcon, PlayIcon, ResetIcon, WindIcon } from '../ui/icons.tsx';
+import { Breathing } from './Breathing.tsx';
 import { ProgressRing } from './ProgressRing.tsx';
 import type { ClockStatus } from './clock.ts';
 import { type phaseAt, formatDuration } from './phases.ts';
@@ -26,7 +27,9 @@ export function TimerFace({ status, elapsedMs, current, onStart, onPause, onRese
         onClick={onStart}
         className="size-[162px] animate-appear border-8 border-brand"
       >
-        <PlayIcon className="ml-1.5 size-15 motion-safe:animate-breathe" />
+        <Breathing>
+          <PlayIcon className="ml-1.5 size-15" />
+        </Breathing>
       </CircleButton>
     );
   }
@@ -45,7 +48,9 @@ export function TimerFace({ status, elapsedMs, current, onStart, onPause, onRese
 
       <ProgressRing fraction={current.fractionLeft} className={ring} />
       <div className="absolute inset-0 grid place-items-center">
-        <Icon className={`size-15 ${isRunning ? 'motion-safe:animate-breathe' : ''}`} />
+        <Breathing isPaused={!isRunning}>
+          <Icon className="size-15" />
+        </Breathing>
       </div>
 
       <div className="absolute -bottom-15 w-full text-center text-[15px]">
