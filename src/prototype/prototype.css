@@ -72,40 +72,77 @@
   pointer-events: none;
   color: var(--tone);
 }
+@property --tone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff8a4c;
+}
+/* Each blob swings sideways and up and down at its own pace, so together they wander on curves that
+   take minutes to repeat. Only transforms move: the blobs are painted once. */
 .aurora {
+  container-type: size;
   overflow: hidden;
+  transition: --tone 1.2s;
 }
 .aurora i {
+  --reach-x: 48cqw;
+  --reach-y: 44cqh;
   position: absolute;
-  width: max(110%, 75vh);
+  top: 50%;
+  left: 50%;
+  width: 115cqmin;
   aspect-ratio: 1;
+  margin: -57.5cqmin;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--tone), transparent);
-  opacity: 0.34;
-  transition: background 1s;
-  animation: drift 26s ease-in-out infinite alternate;
-}
-.aurora i:nth-child(1) {
-  top: -30%;
-  left: -30%;
+  background: radial-gradient(closest-side, var(--blob, var(--tone)), transparent);
+  opacity: 0.38;
+  animation:
+    wander-x 13s ease-in-out infinite alternate,
+    wander-y 9s ease-in-out infinite alternate,
+    swell 7s ease-in-out infinite alternate;
 }
 .aurora i:nth-child(2) {
-  right: -40%;
-  bottom: -20%;
-  opacity: 0.26;
-  background: radial-gradient(closest-side, #7f9cf5, transparent);
-  animation-duration: 34s;
+  --blob: #6f86ff;
+  opacity: 0.28;
+  animation-duration: 17s, 12s, 10s;
+  animation-delay: -9s, -3s, 0s;
   animation-direction: alternate-reverse;
 }
 .aurora i:nth-child(3) {
-  bottom: -45%;
-  left: -20%;
-  opacity: 0.2;
-  animation-duration: 41s;
+  --blob: color-mix(in oklch, var(--tone), #ff5fa8 45%);
+  width: 85cqmin;
+  margin: -42.5cqmin;
+  opacity: 0.26;
+  animation-duration: 10s, 15s, 8s;
+  animation-delay: -4s, -11s, -2s;
 }
-@keyframes drift {
+.aurora i:nth-child(4) {
+  width: 70cqmin;
+  margin: -35cqmin;
+  opacity: 0.3;
+  animation-duration: 15s, 11s, 6s;
+  animation-delay: -12s, -7s, -5s;
+  animation-direction: alternate-reverse, alternate, alternate;
+}
+@keyframes wander-x {
+  from {
+    transform: translateX(calc(-1 * var(--reach-x)));
+  }
   to {
-    transform: translate(45%, 30%) scale(1.25);
+    transform: translateX(var(--reach-x));
+  }
+}
+@keyframes wander-y {
+  from {
+    translate: 0 calc(-1 * var(--reach-y));
+  }
+  to {
+    translate: 0 var(--reach-y);
+  }
+}
+@keyframes swell {
+  to {
+    scale: 1.25;
   }
 }
 
@@ -187,7 +224,6 @@ li:not(:last-child) > .profile-row {
   box-shadow: 0 0 0 1px var(--color-line);
 }
 .swatch-view .aurora i {
-  width: 110%;
   opacity: 0.7;
 }
 .swatch[aria-pressed='true'] {

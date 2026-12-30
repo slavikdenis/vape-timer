@@ -10,6 +10,7 @@ export function Ambient({ kind }: { kind: Background }) {
         <i />
         <i />
         <i />
+        <i />
       </div>
     );
   }
