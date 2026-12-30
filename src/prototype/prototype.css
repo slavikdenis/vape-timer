@@ -278,7 +278,7 @@ li:not(:last-child) > .profile-row {
   overflow: visible;
 }
 .va-ring circle:nth-child(2) {
-  opacity: 0.7;
+  opacity: 0.5;
 }
 .va-center {
   position: absolute;
