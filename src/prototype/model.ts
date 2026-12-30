@@ -1,0 +1,95 @@
+import { useEffect, useState } from 'react';
+
+export type Profile = { id: string; name: string; heat: number; blaze: number; isCustom?: boolean };
+
+/** Placeholder presets; only the first is what the app uses today. */
+const PRESETS: Profile[] = [
+  { id: 'classic', name: 'Classic', heat: 30, blaze: 15 },
+  { id: 'quick', name: 'Quick', heat: 20, blaze: 10 },
+  { id: 'slow', name: 'Slow', heat: 45, blaze: 20 },
+  { id: 'deep', name: 'Deep', heat: 60, blaze: 25 },
+];
+
+export const BACKGROUNDS = ['Off', 'Aurora', 'Embers', 'Waves'] as const;
+export type Background = (typeof BACKGROUNDS)[number];
+
+export function usePrototype(speed: number, defaultBackground: Background) {
+  const [profiles, setProfiles] = useState(PRESETS);
+  const [profileId, setProfileId] = useState('classic');
+  const [chosenBackground, setBackground] = useState<Background | null>(null);
+  const [toggles, setToggles] = useState({ autoStop: false, wakeLock: true, vibrations: true });
+  const [sheet, setSheet] = useState<'profiles' | 'settings' | 'about' | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!isRunning) return;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      const passed = ((now - last) / 1000) * speed;
+      last = now;
+      setElapsed((value) => value + Math.max(0, passed));
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isRunning, speed]);
+
+  const profile = profiles.find(({ id }) => id === profileId) ?? PRESETS[0];
+  const roundLength = profile.heat + profile.blaze;
+  const intoRound = elapsed % roundLength;
+  const isHeating = intoRound < profile.heat;
+  const length = isHeating ? profile.heat : profile.blaze;
+  const into = isHeating ? intoRound : intoRound - profile.heat;
+
+  const reset = () => {
+    setIsRunning(false);
+    setElapsed(0);
+  };
+
+  return {
+    profiles,
+    profile,
+    selectProfile: (id: string) => {
+      reset();
+      setProfileId(id);
+    },
+    saveProfile: (saved: Profile) => {
+      setProfiles((all) =>
+        all.some(({ id }) => id === saved.id)
+          ? all.map((one) => (one.id === saved.id ? saved : one))
+          : [...all, saved],
+      );
+    },
+    addProfiles: (added: Profile[]) => setProfiles((all) => [...all, ...added]),
+    removeProfile: (id: string) => {
+      setProfiles((all) => all.filter((one) => one.id !== id));
+      if (id === profileId) setProfileId('classic');
+    },
+    background: chosenBackground ?? defaultBackground,
+    setBackground,
+    toggles,
+    toggle: (key: keyof typeof toggles) => setToggles((all) => ({ ...all, [key]: !all[key] })),
+    sheet,
+    setSheet,
+    timer: {
+      status: isRunning ? ('running' as const) : elapsed > 0 ? ('paused' as const) : ('idle' as const),
+      phase: isHeating ? ('heat' as const) : ('blaze' as const),
+      /** Whole seconds left, counted like a countdown: the last second reads 1. */
+      left: Math.ceil(length - into),
+      /** 0 to 1 through the current phase. */
+      progress: into / length,
+      /** 0 to 1 through the current round. */
+      roundProgress: intoRound / roundLength,
+      round: Math.floor(elapsed / roundLength),
+      total: elapsed,
+      toggle: () => setIsRunning((value) => !value),
+      reset,
+    },
+  };
+}
+
+export type Prototype = ReturnType<typeof usePrototype>;
+export type VariantProps = { app: Prototype };
+
+export const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, '0')}`;

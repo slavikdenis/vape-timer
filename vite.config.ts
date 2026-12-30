@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      disable: true, // prototype branch: never cache
       registerType: 'prompt',
       manifest: false,
       workbox: {

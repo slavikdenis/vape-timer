@@ -24,6 +24,8 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource/instrument-serif": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
