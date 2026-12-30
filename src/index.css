@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+@custom-variant short (@media (max-height: 480px));
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  --color-page: #1a202c;
+  --color-panel: #2d3748;
+  --color-ink: rgb(255 255 255 / 0.92);
+  --color-line: rgb(255 255 255 / 0.16);
+  --color-muted: #718096;
+  --color-brand: #38a169;
+  --color-brand-dark: #2f855a;
+  --color-brand-soft: #9ae6b4;
+  --color-heat: #dd6b20;
+  --color-resume: #00a3c4;
+  --color-danger: #f56565;
+  --color-danger-soft: #feb2b2;
+  --color-info: #90cdf4;
+
+  --animate-breathe: breathe 4s ease infinite;
+  --animate-appear: appear 0.2s ease-out;
+
+  @keyframes breathe {
+    50% {
+      transform: scale(0.8);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    @apply overflow-hidden bg-page font-sans text-ink;
+  }
+}
+
+@layer components {
+  .button {
+    @apply h-10 cursor-pointer rounded-md px-4 font-semibold transition-colors;
+  }
+  .outline-button {
+    @apply w-full cursor-pointer rounded-[0.6em] border-2 border-white p-4 leading-none font-bold text-white uppercase transition-colors hover:bg-page/50;
+  }
+  .icon-button {
+    @apply inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/8;
+  }
+  .step-button {
+    @apply inline-flex h-7 w-8 cursor-pointer touch-manipulation items-center justify-center rounded-md bg-white/8 transition-colors not-disabled:hover:bg-white/16 disabled:cursor-not-allowed;
+  }
+  .step-button:disabled svg {
+    @apply opacity-40;
+  }
+
+  .switch {
+    @apply h-7 w-12.5 shrink-0 cursor-pointer appearance-none rounded-full bg-white/24 p-0.5 transition-colors checked:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-40;
+    @apply before:block before:size-6 before:rounded-full before:bg-white before:transition-transform checked:before:translate-x-5.5;
+  }
+  .checkbox {
+    @apply grid size-5 shrink-0 cursor-pointer appearance-none place-items-center rounded-xs border-2 border-line checked:border-brand-soft checked:bg-brand-soft;
+    @apply checked:before:mb-0.5 checked:before:h-2.5 checked:before:w-1.5 checked:before:rotate-45 checked:before:border-r-2 checked:before:border-b-2 checked:before:border-page;
+  }
+
+  /* dialogs and popovers animate both ways: `allow-discrete` keeps them painted while they leave */
+  .drawer,
+  .alert,
+  .toast {
+    transition:
+      translate 0.25s ease-out,
+      opacity 0.2s ease-out,
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+  }
+  .drawer {
+    @apply my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md translate-x-full bg-panel text-ink shadow-2xl open:translate-x-0;
+  }
+  .alert {
+    @apply mx-auto mt-16 w-full max-w-md rounded-md bg-panel text-ink opacity-0 shadow-2xl open:opacity-100;
+  }
+  .toast {
+    @apply inset-x-0 top-2 bottom-auto mx-auto w-[calc(100%-1rem)] max-w-md items-start gap-3 rounded-md bg-[#2c4356] px-4 py-3 text-ink shadow-lg open:flex;
+  }
+  .drawer::backdrop,
+  .alert::backdrop {
+    background: rgb(0 0 0 / 0.48);
+  }
+  @starting-style {
+    .drawer[open] {
+      translate: 100% 0;
+    }
+    .alert[open],
+    .toast:popover-open {
+      opacity: 0;
+    }
+  }
+
+  .info-popover {
+    @apply m-auto w-80 max-w-[calc(100vw-1rem)] rounded-md border border-line bg-panel text-ink shadow-lg;
+  }
+  @supports (position-area: bottom) {
+    .info-popover {
+      margin: 0.5rem 0;
+      position-area: bottom span-right;
+      position-try-fallbacks: flip-block;
+    }
+  }
+}

@@ -1,5 +1,0 @@
-yarn test
-yarn type-check
-yarn prettier
-yarn test
-yarn lint

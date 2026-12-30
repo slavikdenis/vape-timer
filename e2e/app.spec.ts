@@ -1,0 +1,176 @@
+import { type Page, expect, test } from '@playwright/test';
+
+declare global {
+  interface Window {
+    vibrations: VibratePattern[];
+  }
+}
+
+const START = Date.UTC(2027, 0, 1);
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const totalTime = (page: Page) => page.getByRole('timer', { name: 'Total time' });
+const duration = (page: Page, name: string) => page.getByRole('status', { name, exact: true });
+const settings = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
+
+const open = async (page: Page) => {
+  await page.goto('/');
+  await page.clock.pauseAt(START + 60_000);
+};
+
+/** Jumps ahead without running the frames in between, like a phone that was busy or asleep. */
+const pass = async (page: Page, ms: number) => {
+  await page.clock.fastForward(ms);
+  await page.clock.runFor(50);
+};
+
+const store = (page: Page, values: Record<string, number | boolean>) =>
+  page.addInitScript((entries) => {
+    for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, JSON.stringify(value));
+  }, values);
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: START });
+  await page.addInitScript(() => {
+    window.vibrations = [];
+    navigator.vibrate = (pattern) => {
+      window.vibrations.push(pattern as VibratePattern);
+      return true;
+    };
+  });
+});
+
+test('starts, pauses, resumes and resets', async ({ page }) => {
+  await open(page);
+  await button(page, 'Start timer').click();
+  await pass(page, 10_000);
+  await expect(totalTime(page)).toHaveText('00:10');
+  await expect(page.getByText('heating phase', { exact: true })).toBeVisible();
+
+  await button(page, 'Pause timer').click();
+  await pass(page, 10_000);
+  await expect(totalTime(page)).toHaveText('00:10');
+
+  await button(page, 'Resume timer').click();
+  await pass(page, 25_000);
+  await expect(totalTime(page)).toHaveText('00:35');
+  await expect(page.getByText('blaze phase', { exact: true })).toBeVisible();
+
+  await button(page, 'Reset timer').click();
+  await expect(button(page, 'Start timer')).toBeVisible();
+});
+
+test('changes timers, keeps them after a reload and runs with them', async ({ page }) => {
+  await open(page);
+  await button(page, 'Open settings').click();
+  await button(page, 'Decrease Heating timer').click();
+  await button(page, 'Decrease Heating timer').click();
+  await button(page, 'Decrease Blaze timer').click();
+  await expect(duration(page, 'Heating timer')).toHaveText('00:20');
+  await expect(duration(page, 'Blaze timer')).toHaveText('00:10');
+
+  await page.reload();
+  await button(page, 'Open settings').click();
+  await expect(duration(page, 'Heating timer')).toHaveText('00:20');
+  await button(page, 'Close settings').click();
+  await expect(settings(page)).toBeHidden();
+
+  await button(page, 'Start timer').click();
+  await pass(page, 22_000);
+  await expect(page.getByText('blaze phase', { exact: true })).toBeVisible();
+  await pass(page, 9_000);
+  await expect(page.getByText('heating phase', { exact: true })).toBeVisible();
+});
+
+test('puts changed timers back to their defaults', async ({ page }) => {
+  await store(page, { heatingTime: 20, blazeTime: 25 });
+  await open(page);
+  await button(page, 'Open settings').click();
+  await expect(duration(page, 'Blaze timer')).toHaveText('00:25');
+
+  await button(page, 'Reset timers').click();
+  await expect(duration(page, 'Heating timer')).toHaveText('00:30');
+  await expect(duration(page, 'Blaze timer')).toHaveText('00:15');
+  await expect(button(page, 'Reset timers')).toBeHidden();
+});
+
+test('auto stop can be switched on and ends the session', async ({ page }) => {
+  await open(page);
+  await button(page, 'Open settings').click();
+  await expect(button(page, 'Increase Auto Stop timer')).toBeDisabled();
+  await page.getByRole('checkbox', { name: 'Use Auto Stop timer' }).check();
+  await button(page, 'Increase Auto Stop timer').click();
+  await expect(duration(page, 'Auto Stop timer')).toHaveText('05:05');
+  await button(page, 'Close settings').click();
+
+  await button(page, 'Start timer').click();
+  await pass(page, 304_000);
+  await expect(button(page, 'Pause timer')).toBeVisible();
+  await pass(page, 1_500);
+  await expect(button(page, 'Start timer')).toBeVisible();
+  await expect(page.getByText('Timer stopped')).toBeVisible();
+  await pass(page, 3_000);
+  await expect(page.getByText('Timer stopped')).toBeHidden();
+});
+
+for (const { vibrations, expected } of [
+  { vibrations: true, expected: [300, [150, 10, 150]] },
+  { vibrations: false, expected: [] },
+]) {
+  test(`with vibrations ${vibrations ? 'on' : 'off'}, blaze and auto stop ${vibrations ? 'vibrate' : 'are silent'}`, async ({
+    page,
+  }) => {
+    await store(page, { heatingTime: 5, blazeTime: 5, autoStopTime: 10, autoStopTimer: true, vibrations });
+    await open(page);
+    await button(page, 'Start timer').click();
+    await pass(page, 6_000);
+    await pass(page, 4_500);
+    await expect(page.getByText('Timer stopped')).toBeVisible();
+    expect(await page.evaluate(() => window.vibrations)).toEqual(expected);
+  });
+}
+
+for (const { state, answer, next } of [
+  { state: 'running', answer: 'Reset the timer', next: 'Start timer' },
+  { state: 'paused', answer: 'Cancel', next: 'Resume timer' },
+]) {
+  test(`asks before changing timers while ${state}; "${answer}" leads to "${next}"`, async ({ page }) => {
+    await open(page);
+    await button(page, 'Start timer').click();
+    await pass(page, 5_000);
+    if (state === 'paused') await button(page, 'Pause timer').click();
+
+    await button(page, 'Open settings').click();
+    await button(page, 'Increase Heating timer').click();
+    const question = page.getByRole('alertdialog', { name: 'Changing timers' });
+    await expect(question).toContainText(`currently ${state}`);
+    await question.getByRole('button', { name: answer }).click();
+    await expect(question).toBeHidden();
+    await expect(duration(page, 'Heating timer')).toHaveText('00:30');
+
+    await page.keyboard.press('Escape');
+    await expect(settings(page)).toBeHidden();
+    await expect(button(page, next)).toBeVisible();
+  });
+}
+
+test('explains a setting on request', async ({ page }) => {
+  await open(page);
+  await button(page, 'Open settings').click();
+  await button(page, 'About Blaze timer').click();
+  await expect(page.getByText('Time for you to inhale.')).toBeVisible();
+  await button(page, 'Close help').click();
+  await expect(page.getByText('Time for you to inhale.')).toBeHidden();
+});
+
+test('works offline after the first visit', async ({ page, context }) => {
+  await open(page);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await button(page, 'Start timer').click();
+  await pass(page, 3_000);
+  await expect(totalTime(page)).toHaveText('00:03');
+});

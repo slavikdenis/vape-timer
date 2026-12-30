@@ -1,35 +1,18 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
-    "target": "es5",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "skipLibCheck": true,
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
     "strict": true,
-    "forceConsistentCasingInFileNames": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "node",
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "preserve",
-    "incremental": true,
-    "types": [
-      "jest",
-      "cypress",
-      "dom-screen-wake-lock",
-      "@ducanh2912/next-pwa/workbox"
-    ]
+    "skipLibCheck": true,
+    "types": ["vite/client", "vite-plugin-pwa/react", "node"]
   },
-  "include": [
-    "next-env.d.ts",
-    "emotion.d.ts",
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "cypress/**/*.ts",
-    "cypress/**/*.tsx",
-    "jest.setup.ts"
-  ],
-  "exclude": ["node_modules", "__mocks__", "next.config.js"]
+  "include": ["src", "e2e", "*.config.ts"]
 }
