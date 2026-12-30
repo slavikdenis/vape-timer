@@ -11,7 +11,7 @@ import { phaseAt } from './timer/phases.ts';
 import { useTimer } from './timer/useTimer.ts';
 import { CircleButton } from './ui/CircleButton.tsx';
 import { Toast } from './ui/Toast.tsx';
-import { QuestionIcon, SettingsIcon } from './ui/icons.tsx';
+import { CloverIcon, SettingsIcon } from './ui/icons.tsx';
 
 const AUTO_STOP_MESSAGE_MS = 3000;
 
@@ -63,7 +63,7 @@ export function App() {
         onClick={() => setIsAboutOpen(true)}
         className="absolute bottom-5 left-5 size-13.5 border-3 border-muted"
       >
-        <QuestionIcon className="size-6" />
+        <CloverIcon className="size-6" />
       </CircleButton>
       <CircleButton
         aria-label="Open settings"
