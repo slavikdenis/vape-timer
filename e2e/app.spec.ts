@@ -232,26 +232,44 @@ test('the ring drains with the clock, holds while paused and refills for the nex
   expect(await drained()).toBeLessThan(0.2);
 });
 
-test('settings leave the way they came: sliding out while the backdrop fades', async ({ page }) => {
+for (const close of ['the close button', 'Escape']) {
+  test(`settings slide out to the right when closed with ${close}`, async ({ page }) => {
+    await page.goto('/');
+    await button(page, 'Open settings').click();
+    await expect(settings(page)).toBeInViewport({ ratio: 1 });
+
+    const positions = page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const drawer = document.querySelector('dialog[open]');
+          const seen: number[] = [];
+          const observe = () => {
+            if (!drawer?.checkVisibility()) return resolve(seen);
+            seen.push(Math.round(drawer.getBoundingClientRect().x));
+            setTimeout(observe, 10);
+          };
+          observe();
+        }),
+    );
+    if (close === 'Escape') await page.keyboard.press('Escape');
+    else await button(page, 'Close settings').click();
+
+    const seen = await positions;
+    const width = page.viewportSize()?.width ?? 0;
+    expect(seen).toEqual(seen.toSorted((a, b) => a - b));
+    expect(seen.some((x) => x > width * 0.1 && x < width * 0.6)).toBe(true);
+    expect(seen.at(-1)).toBeGreaterThan(width * 0.6);
+  });
+}
+
+test('settings opened again while they slide out stay open', async ({ page }) => {
   await page.goto('/');
-
-  const transitionsAfter = (name: string) =>
-    page.evaluate(async (label) => {
-      document.querySelector<HTMLElement>(`[aria-label="${label}"]`)?.click();
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      return document
-        .getAnimations()
-        .filter((animation) => animation instanceof CSSTransition)
-        .map(({ transitionProperty, effect }) => {
-          const { pseudoElement } = effect as KeyframeEffect;
-          return `${pseudoElement ?? 'drawer'} ${transitionProperty} ${effect?.getTiming().easing}`;
-        });
-    }, name);
-
-  const opening = ['drawer translate ease-out', '::backdrop background-color ease-out'];
-  const closing = ['drawer translate ease-in', '::backdrop background-color ease-in'];
-  expect(await transitionsAfter('Open settings')).toEqual(expect.arrayContaining(opening));
+  await button(page, 'Open settings').click();
   await expect(settings(page)).toBeInViewport({ ratio: 1 });
-  expect(await transitionsAfter('Close settings')).toEqual(expect.arrayContaining(closing));
-  await expect(settings(page)).toBeHidden();
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('[aria-label="Close settings"]')?.click();
+    document.querySelector<HTMLElement>('[aria-label="Open settings"]')?.click();
+  });
+  await page.waitForTimeout(500);
+  await expect(settings(page)).toBeInViewport({ ratio: 1 });
 });

@@ -29,6 +29,6 @@ jobs:
       - run: bun run format:check
       - run: bun run typecheck
       - run: bun run test
-      - run: bunx playwright install --with-deps chromium
+      - run: bunx playwright install --with-deps chromium firefox
       - run: bun run test:e2e
       - run: bun audit --audit-level=high

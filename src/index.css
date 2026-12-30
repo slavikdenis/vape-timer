@@ -120,51 +120,56 @@
     }
   }
 
-  /* `allow-discrete` keeps a closing dialog painted until it has left; ease-in mirrors ease-out */
+  /* a dialog leaves the way it came: same distance, and ease-in mirrors ease-out */
   .drawer,
   .alert,
   .toast,
   .drawer::backdrop,
   .alert::backdrop {
-    transition-property: translate, opacity, background-color, display, overlay;
+    transition-property: translate, opacity, background-color;
     transition-duration: 0.25s;
-    transition-timing-function: ease-in;
-    transition-behavior: allow-discrete;
-  }
-  .drawer[open],
-  .alert[open],
-  .toast:popover-open,
-  .drawer[open]::backdrop,
-  .alert[open]::backdrop {
     transition-timing-function: ease-out;
   }
   .drawer {
-    @apply my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md translate-x-full bg-panel text-ink shadow-2xl open:translate-x-0;
+    @apply my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md bg-panel text-ink shadow-2xl;
   }
   .alert {
-    @apply mx-auto mt-16 w-full max-w-md rounded-md bg-panel text-ink opacity-0 shadow-2xl open:opacity-100;
+    @apply mx-auto mt-16 w-full max-w-md rounded-md bg-panel text-ink shadow-2xl;
   }
   .toast {
     @apply inset-x-0 top-2 bottom-auto mx-auto w-[calc(100%-1rem)] max-w-md items-start gap-3 rounded-md bg-[#2c4356] px-4 py-3 text-ink shadow-lg open:flex;
   }
   .drawer::backdrop,
   .alert::backdrop {
-    background-color: transparent;
-  }
-  .drawer[open]::backdrop,
-  .alert[open]::backdrop {
     background-color: rgb(0 0 0 / 0.48);
   }
+
+  .drawer[data-closing],
+  .alert[data-closing],
+  .drawer[data-closing]::backdrop,
+  .alert[data-closing]::backdrop {
+    transition-timing-function: ease-in;
+  }
+  .drawer[data-closing] {
+    translate: 100% 0;
+  }
+  .alert[data-closing] {
+    opacity: 0;
+  }
+  .drawer[data-closing]::backdrop,
+  .alert[data-closing]::backdrop {
+    background-color: transparent;
+  }
   @starting-style {
-    .drawer[open] {
+    .drawer {
       translate: 100% 0;
     }
-    .alert[open],
-    .toast:popover-open {
+    .alert,
+    .toast {
       opacity: 0;
     }
-    .drawer[open]::backdrop,
-    .alert[open]::backdrop {
+    .drawer::backdrop,
+    .alert::backdrop {
       background-color: transparent;
     }
   }

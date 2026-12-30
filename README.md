@@ -24,7 +24,7 @@ React, Vite and Tailwind CSS. Needs [Bun](https://bun.sh) and Node.js, versions 
 bun install
 bun run dev        # development server
 bun run verify     # lint, format check, type check and unit tests; also runs before each commit
-bun run test:e2e   # browser tests against a production build (first: bunx playwright install chromium)
+bun run test:e2e   # browser tests against a production build (first: bunx playwright install chromium firefox)
 ```
 
 Vercel deploys `main`, and gives every pull request a preview.
