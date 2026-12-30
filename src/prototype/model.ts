@@ -93,3 +93,12 @@ export type VariantProps = { app: Prototype };
 
 export const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, '0')}`;
+
+const ease = (share: number) => (1 - Math.cos(share * Math.PI)) / 2;
+
+/** 0 when empty, 1 when full: swells while heating, empties during the inhale. */
+export const fullness = ({ status, phase, progress }: Prototype['timer']) =>
+  status === 'idle' ? 0.35 : phase === 'heat' ? ease(progress) : 1 - ease(progress);
+
+export const wordFor = ({ status, phase }: Prototype['timer']) =>
+  status === 'paused' ? 'Paused' : phase === 'heat' ? 'Heating' : 'Inhale';

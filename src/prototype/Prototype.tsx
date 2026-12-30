@@ -9,10 +9,19 @@ import { VariantB } from './VariantB.tsx';
 import { VariantC } from './VariantC.tsx';
 import { VariantD } from './VariantD.tsx';
 import { VariantE } from './VariantE.tsx';
+import { VariantF } from './VariantF.tsx';
+import { VariantG } from './VariantG.tsx';
+import { VariantH } from './VariantH.tsx';
+import { VariantI } from './VariantI.tsx';
 import { usePrototype } from './model.ts';
 import './prototype.css';
+import './mixes.css';
 
 const VARIANTS = [
+  { key: 'F', name: 'Lantern', View: VariantF, background: 'Aurora' },
+  { key: 'G', name: 'Orbit', View: VariantG, background: 'Off' },
+  { key: 'H', name: 'Hearth', View: VariantH, background: 'Embers' },
+  { key: 'I', name: 'Ripples', View: VariantI, background: 'Waves' },
   { key: 'A', name: 'Halo', View: VariantA, background: 'Aurora' },
   { key: 'B', name: 'Tide', View: VariantB, background: 'Off' },
   { key: 'C', name: 'Flip', View: VariantC, background: 'Off' },
@@ -51,7 +60,13 @@ export function Prototype() {
   });
 
   return (
-    <div className="proto" data-variant={key} data-phase={app.timer.phase} data-status={app.timer.status}>
+    <div
+      className="proto"
+      data-variant={key}
+      data-mix={'FGHI'.includes(key)}
+      data-phase={app.timer.phase}
+      data-status={app.timer.status}
+    >
       <div className="proto-screen">
         <Ambient kind={app.background} />
         <View app={app} />

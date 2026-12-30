@@ -220,7 +220,18 @@ export const Sheets = ({ app }: { app: Prototype }) => (
       ))}
     </Sheet>
     <Sheet title="About" isOpen={app.sheet === 'about'} onClose={() => app.setSheet(null)}>
-      <p className="py-4 text-ink/80">Unchanged in this prototype. It keeps the text you already have.</p>
+      <div className="py-3 text-ink/80">
+        <h3 className="mb-2 text-lg font-medium text-ink">What is counted</h3>
+        <p>
+          Visits are counted anonymously: how many people come, from which sites and countries, and on what
+          kind of device. No cookies, no account, no ads.
+        </p>
+        <h3 className="mt-5 mb-2 text-lg font-medium text-ink">What stays with you</h3>
+        <p>
+          Your profiles and settings are stored only on this device. Nothing about your sessions is sent
+          anywhere.
+        </p>
+      </div>
     </Sheet>
   </>
 );
