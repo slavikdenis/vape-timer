@@ -75,12 +75,11 @@ export const QuestionIcon = (props: IconProps) => (
     fill="none"
     stroke="currentColor"
     strokeWidth={1.5}
-    strokeLinecap="round"
     strokeLinejoin="round"
     {...props}
   >
-    <path d="M7.25 7.75a4.75 4.75 0 1 1 7.1 4.13C12.8 12.77 12 13.7 12 15.25v.5" />
-    <path d="M12 20.25v.01" strokeWidth={2} />
+    <path d="M5.6 8v-.5a6.4 6.4 0 1 1 9.6 5.543 2.6 2.6 0 0 0-1.3 2.251v.306h-3.8v-.306a6.4 6.4 0 0 1 3.2-5.543A2.6 2.6 0 1 0 9.4 7.5V8z" />
+    <circle cx={12} cy={20.6} r={1.75} />
   </svg>
 );
 
