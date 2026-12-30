@@ -458,3 +458,36 @@ test.describe('swiping the settings sheet', () => {
     await expect(settings(page)).toBeVisible();
   });
 });
+
+test('about explains the app while the timer keeps running', async ({ page }) => {
+  await store(page, { heatingTime: 40, blazeTime: 10 });
+  await open(page);
+  await button(page, 'Start timer').click();
+  await pass(page, 5_000);
+
+  await button(page, 'About Vape Timer').click();
+  const about = page.getByRole('dialog', { name: 'About' });
+  await expect(about).toBeInViewport({ ratio: 1 });
+  await expect(about.getByRole('listitem').filter({ hasText: 'Heating' })).toContainText('40 seconds');
+  await expect(about.getByRole('listitem').filter({ hasText: 'Blaze' })).toContainText('10 seconds');
+
+  await pass(page, 5_000);
+  await button(page, 'Close about').click();
+  await expect(about).toBeHidden();
+  await expect(totalTime(page)).toHaveText('00:10');
+});
+
+test('says so when the browser cannot vibrate', async ({ page }) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(navigator, 'vibrate');
+    Reflect.deleteProperty(Navigator.prototype, 'vibrate');
+  });
+  await page.goto('/');
+  await button(page, 'Open settings').click();
+
+  const vibrations = page.getByRole('switch', { name: 'Vibrations' });
+  await expect(vibrations).toBeDisabled();
+  await expect(vibrations).not.toBeChecked();
+  await expect(vibrations).toHaveAccessibleDescription('Not supported by this browser');
+  await expect(page.getByText('Not supported by this browser')).toHaveCount(1);
+});

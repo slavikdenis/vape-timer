@@ -121,19 +121,22 @@
   }
 
   /* a dialog leaves the way it came: same distance, and ease-in mirrors ease-out */
-  .settings,
+  .sheet,
   .alert,
   .toast,
-  .settings::backdrop,
+  .sheet::backdrop,
   .alert::backdrop {
     transition-property: translate, scale, opacity, background-color;
     transition-duration: 0.25s;
     transition-timing-function: ease-out;
   }
   /* a sheet at the bottom of a narrow screen, a centered modal on a wide one */
-  .settings {
+  .sheet {
     @apply mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none flex-col overflow-hidden rounded-t-2xl bg-panel text-ink shadow-2xl open:flex;
     @apply sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-xl;
+  }
+  .sheet-footer {
+    @apply flex items-center justify-between px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom)-0.75rem)] not-empty:border-t not-empty:border-line max-[400px]:px-4;
   }
   .alert {
     @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-panel text-ink shadow-2xl;
@@ -141,51 +144,51 @@
   .toast {
     @apply inset-x-0 top-2 bottom-auto mx-auto w-[calc(100%-1rem)] max-w-md items-start gap-3 rounded-md bg-[#2c4356] px-4 py-3 text-ink shadow-lg open:flex;
   }
-  .settings::backdrop,
+  .sheet::backdrop,
   .alert::backdrop {
     background-color: rgb(0 0 0 / 0.48);
   }
 
   /* `--pulled` is how far a finger has pulled the sheet down, as a share of its height */
-  .settings[data-pulled] {
+  .sheet[data-pulled] {
     translate: 0 calc(var(--pulled) * 100%);
     transition: none;
   }
-  .settings[data-pulled]::backdrop {
+  .sheet[data-pulled]::backdrop {
     background-color: rgb(0 0 0 / calc(0.48 * (1 - var(--pulled))));
     transition: none;
   }
 
-  .settings[data-closing],
+  .sheet[data-closing],
   .alert[data-closing],
-  .settings[data-closing]::backdrop,
+  .sheet[data-closing]::backdrop,
   .alert[data-closing]::backdrop {
     transition-timing-function: ease-in;
   }
   /* a swiped sheet is already moving, so it must not start slowly again */
-  .settings[data-swiped],
-  .settings[data-swiped]::backdrop {
+  .sheet[data-swiped],
+  .sheet[data-swiped]::backdrop {
     transition-timing-function: ease-out;
   }
-  .settings[data-closing] {
+  .sheet[data-closing] {
     @apply max-sm:translate-y-full sm:scale-95 sm:opacity-0;
   }
   .alert[data-closing] {
     opacity: 0;
   }
-  .settings[data-closing]::backdrop,
+  .sheet[data-closing]::backdrop,
   .alert[data-closing]::backdrop {
     background-color: transparent;
   }
   @starting-style {
-    .settings {
+    .sheet {
       @apply max-sm:translate-y-full sm:scale-95 sm:opacity-0;
     }
     .alert,
     .toast {
       opacity: 0;
     }
-    .settings::backdrop,
+    .sheet::backdrop,
     .alert::backdrop {
       background-color: transparent;
     }

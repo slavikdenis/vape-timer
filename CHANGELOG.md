@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [v2.0.0](https://github.com/slavikdenis/vape-timer/compare/v1.1.0...main)
 
+### Added
+
+- About: what the timer is for, how the phases work and what you can change.
+- Settings say so when the browser cannot vibrate or keep the screen on.
+
 ### Fixed
 
 - Offline mode works again: the service worker listed a file that did not exist, so it never installed.

@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
+import { AboutSheet } from './about/AboutSheet.tsx';
 import { useLeaveWarning } from './device/useLeaveWarning.ts';
 import { useWakeLock } from './device/useWakeLock.ts';
 import { VIBRATION, vibrate } from './device/vibration.ts';
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx';
-import { SettingsDialog } from './settings/SettingsDialog.tsx';
+import { SettingsSheet } from './settings/SettingsSheet.tsx';
 import { useSettings } from './settings/useSettings.ts';
 import { TimerFace } from './timer/TimerFace.tsx';
 import { phaseAt } from './timer/phases.ts';
 import { useTimer } from './timer/useTimer.ts';
 import { CircleButton } from './ui/CircleButton.tsx';
 import { Toast } from './ui/Toast.tsx';
-import { SettingsIcon } from './ui/icons.tsx';
+import { QuestionIcon, SettingsIcon } from './ui/icons.tsx';
 
 const AUTO_STOP_MESSAGE_MS = 3000;
 
 export function App() {
   const [settings, changeSettings] = useSettings();
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [didAutoStop, setDidAutoStop] = useState(false);
 
@@ -57,6 +59,13 @@ export function App() {
       />
 
       <CircleButton
+        aria-label="About Vape Timer"
+        onClick={() => setIsAboutOpen(true)}
+        className="absolute bottom-5 left-5 size-13.5 border-3 border-muted"
+      >
+        <QuestionIcon className="size-8.5" />
+      </CircleButton>
+      <CircleButton
         aria-label="Open settings"
         onClick={() => setIsSettingsOpen(true)}
         className="absolute right-5 bottom-5 size-13.5 border-3 border-muted"
@@ -64,7 +73,8 @@ export function App() {
         <SettingsIcon className="size-6" />
       </CircleButton>
 
-      <SettingsDialog
+      <AboutSheet isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} settings={settings} />
+      <SettingsSheet
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         settings={settings}
