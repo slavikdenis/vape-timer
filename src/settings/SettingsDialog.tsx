@@ -4,6 +4,7 @@ import { isWakeLockSupported } from '../device/useWakeLock.ts';
 import { isVibrationSupported } from '../device/vibration.ts';
 import type { ClockStatus } from '../timer/clock.ts';
 import { Modal } from '../ui/Modal.tsx';
+import { SheetHandle } from '../ui/SheetHandle.tsx';
 import { CloseIcon, GithubIcon } from '../ui/icons.tsx';
 import { DurationField } from './DurationField.tsx';
 import { Highlight } from './InfoPopover.tsx';
@@ -35,6 +36,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
   return (
     <>
       <Modal isOpen={isOpen} onClose={onClose} aria-labelledby="settings-title" className="settings">
+        <SheetHandle onClose={onClose} />
         <div className="flex min-h-0 flex-col">
           <header className="flex items-center justify-between border-b border-line px-6 py-4 max-[400px]:px-4">
             <h2 id="settings-title" className="text-xl/7.5 font-semibold">
@@ -50,7 +52,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
             </button>
           </header>
 
-          <div className="grow overflow-y-auto px-6 py-2 max-[400px]:px-4">
+          <div data-scroll className="grow overflow-y-auto px-6 py-2 max-[400px]:px-4">
             <h3 className="mt-2 mb-4 text-xl/7.5 font-medium">Timers</h3>
             <DurationField
               title="Heating timer"

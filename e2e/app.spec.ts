@@ -335,3 +335,101 @@ test('settings opened again while they close stay open', async ({ page }) => {
   await page.waitForTimeout(500);
   await expect(settings(page)).toBeInViewport({ ratio: 1 });
 });
+
+test.describe('swiping the settings sheet', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'touch input needs the Chromium protocol');
+
+  /** Drags one finger down (or up, when negative) and calls `beforeRelease` while it still touches. */
+  const swipe = async (
+    page: Page,
+    from: { x: number; y: number },
+    distance: number,
+    options: SwipeOptions = {},
+  ) => {
+    const { steps = 10, pauseMs = 0, beforeRelease } = options;
+    const client = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+      client.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: y === undefined ? [] : [{ x: from.x, y }],
+      });
+
+    await touch('touchStart', from.y);
+    for (let step = 1; step <= steps; step++) {
+      await touch('touchMove', from.y + (distance * step) / steps);
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(pauseMs);
+    await beforeRelease?.();
+    await touch('touchEnd');
+  };
+  type SwipeOptions = { steps?: number; pauseMs?: number; beforeRelease?: () => Promise<void> };
+
+  const openSettings = async (page: Page) => {
+    await page.goto('/');
+    await button(page, 'Open settings').click();
+    await expect(settings(page)).toBeInViewport({ ratio: 1 });
+    const { height } = page.viewportSize()!;
+    await expect.poll(async () => (await boxOf(page)).y + (await boxOf(page)).height).toBeCloseTo(height, 0);
+    return boxOf(page);
+  };
+
+  test('follows the finger and closes when pulled far enough', async ({ page }) => {
+    const sheet = await openSettings(page);
+    await swipe(page, { x: 200, y: sheet.y + 100 }, sheet.height * 0.5, {
+      pauseMs: 200,
+      beforeRelease: async () => {
+        expect((await boxOf(page)).y).toBeCloseTo(sheet.y + sheet.height * 0.5, -1);
+      },
+    });
+    await expect(settings(page)).toBeHidden();
+    await expect(button(page, 'Start timer')).toBeVisible();
+
+    await button(page, 'Open settings').click();
+    await expect.poll(async () => (await boxOf(page)).y).toBeCloseTo(sheet.y, 0);
+  });
+
+  test('closes on a short flick', async ({ page }) => {
+    const sheet = await openSettings(page);
+    await swipe(page, { x: 200, y: sheet.y + 20 }, 90, { steps: 3 });
+    await expect(settings(page)).toBeHidden();
+  });
+
+  test('returns to its place when let go early', async ({ page }) => {
+    const sheet = await openSettings(page);
+    await swipe(page, { x: 200, y: sheet.y + 20 }, 90, { pauseMs: 200 });
+    await expect.poll(async () => (await boxOf(page)).y).toBeCloseTo(sheet.y, 0);
+    await expect(settings(page)).toBeVisible();
+  });
+
+  test('does not press the button the swipe started on', async ({ page }) => {
+    await openSettings(page);
+    const increase = (await button(page, 'Increase Heating timer').boundingBox())!;
+    await swipe(page, { x: increase.x + 10, y: increase.y + 10 }, 60, { pauseMs: 200 });
+    await expect(duration(page, 'Heating timer')).toHaveText('00:30');
+    await expect(settings(page)).toBeVisible();
+  });
+
+  test('scrolls long content first', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 420 });
+    const sheet = await openSettings(page);
+    const middle = { x: 200, y: sheet.y + 200 };
+    const vibrations = page.getByRole('switch', { name: 'Vibrations' });
+
+    await swipe(page, middle, -150, { pauseMs: 100 });
+    await expect(vibrations).toBeInViewport({ ratio: 1 });
+    await swipe(page, { ...middle, y: middle.y - 50 }, 100, { pauseMs: 200 });
+    await expect(settings(page)).toBeVisible();
+    expect((await boxOf(page)).y).toBeCloseTo(sheet.y, 0);
+  });
+
+  test('leaves the modal of a wide screen alone', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/');
+    await button(page, 'Open settings').click();
+    await expect(settings(page)).toHaveCSS('opacity', '1');
+    const modal = await boxOf(page);
+    await swipe(page, { x: 512, y: modal.y + 40 }, 300);
+    await expect(settings(page)).toBeVisible();
+  });
+});
