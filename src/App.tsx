@@ -63,7 +63,7 @@ export function App() {
         onClick={() => setIsAboutOpen(true)}
         className="absolute bottom-5 left-5 size-13.5 border-3 border-muted"
       >
-        <QuestionIcon className="size-8.5" />
+        <QuestionIcon className="size-6" />
       </CircleButton>
       <CircleButton
         aria-label="Open settings"
