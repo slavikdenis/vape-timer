@@ -32,3 +32,27 @@ jobs:
       - run: bunx playwright install --with-deps chromium firefox
       - run: bun run test:e2e
       - run: bun audit --audit-level=high
+
+  # publishes a release when package.json on main has a version that has none yet
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: Release a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p 'require("./package.json").version')"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag is released already"
+            exit 0
+          fi
+          node scripts/release-notes.ts > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"

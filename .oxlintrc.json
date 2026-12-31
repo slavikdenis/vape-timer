@@ -169,7 +169,7 @@
       }
     },
     {
-      "files": ["src/**/*.test.{ts,tsx}"],
+      "files": ["{src,scripts}/**/*.test.{ts,tsx}"],
       "rules": {
         "vitest/expect-expect": "error",
         "vitest/no-commented-out-tests": "error",
@@ -201,7 +201,7 @@
       }
     },
     {
-      "files": ["e2e/**/*.ts", "*.config.ts"],
+      "files": ["e2e/**/*.ts", "scripts/**/*.ts", "*.config.ts"],
       "env": {
         "node": true
       }
