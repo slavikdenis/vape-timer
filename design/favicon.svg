@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="a" gradientUnits="userSpaceOnUse" cx="70" cy="60" r="380">
+<stop stop-color="#ff8a4c" stop-opacity=".62"/>
+<stop offset="1" stop-color="#ff8a4c" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="b" gradientUnits="userSpaceOnUse" cx="480" cy="250" r="380">
+<stop stop-color="#6f86ff" stop-opacity=".5"/>
+<stop offset="1" stop-color="#6f86ff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="c" gradientUnits="userSpaceOnUse" cx="190" cy="520" r="340">
+<stop stop-color="#ff5fa8" stop-opacity=".5"/>
+<stop offset="1" stop-color="#ff5fa8" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<clipPath id="r">
+<rect width="512" height="512" rx="120"/>
+</clipPath>
+<g clip-path="url(#r)">
+<rect width="512" height="512" fill="#10141b"/>
+<rect width="512" height="512" fill="url(#a)"/>
+<rect width="512" height="512" fill="url(#b)"/>
+<rect width="512" height="512" fill="url(#c)"/>
+<g fill="none" stroke="#ff8a4c" stroke-width="64">
+<circle cx="256" cy="256" r="168" opacity=".22"/>
+<circle cx="256" cy="256" r="168" stroke-linecap="round" stroke-dasharray="802.2371000206896 1055.5751316061705" transform="rotate(-90 256 256)"/>
+</g>
+</g>
+</svg>

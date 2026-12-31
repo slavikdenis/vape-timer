@@ -1,7 +1,7 @@
 {
   "name": "vape-timer",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "description": "Timer for your vaping session 🍀",
   "license": "MIT",
@@ -20,6 +20,7 @@
     "format:check": "oxfmt --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "icons": "bun scripts/render-icons.ts",
     "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test",
     "prepare": "git config core.hooksPath .githooks || true"
   },
