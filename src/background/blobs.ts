@@ -6,7 +6,7 @@ export type Blob = { x: number; y: number; radius: number; color: Color };
 type Picture = Pick<ImageData, 'data' | 'width' | 'height'>;
 
 /** Below the first strength there is nothing to see, above the second one a blob is solid. */
-const EDGE = [0.02, 1.35] as const;
+const EDGE = [0.02, 1.7] as const;
 
 const smoothstep = (from: number, to: number, value: number) => {
   const share = Math.min(Math.max((value - from) / (to - from), 0), 1);

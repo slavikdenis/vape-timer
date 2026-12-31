@@ -16,12 +16,12 @@ type Path = {
 };
 
 const PATHS: Path[] = [
-  { radius: 0.74, color: 'tone', pace: [0.0126, 0.0162], start: [0.1, 0.62] },
-  { radius: 0.68, color: 'blue', pace: [0.0102, 0.0132], start: [0.55, 0.05] },
-  { radius: 0.6, color: 'blend', pace: [0.0156, 0.0114], start: [0.8, 0.4] },
-  { radius: 0.54, color: 'tone', pace: [0.0138, 0.0186], start: [0.35, 0.85] },
-  { radius: 0.5, color: 'tint', pace: [0.0174, 0.0144], start: [0.65, 0.2] },
-  { radius: 0.46, color: 'blue', pace: [0.0198, 0.0174], start: [0.95, 0.7] },
+  { radius: 1.04, color: 'tone', pace: [0.0126, 0.0162], start: [0.1, 0.62] },
+  { radius: 0.95, color: 'blue', pace: [0.0102, 0.0132], start: [0.55, 0.05] },
+  { radius: 0.84, color: 'blend', pace: [0.0156, 0.0114], start: [0.8, 0.4] },
+  { radius: 0.76, color: 'tone', pace: [0.0138, 0.0186], start: [0.35, 0.85] },
+  { radius: 0.7, color: 'tint', pace: [0.0174, 0.0144], start: [0.65, 0.2] },
+  { radius: 0.64, color: 'blue', pace: [0.0198, 0.0174], start: [0.95, 0.7] },
 ];
 
 const BLUE: Color = [111, 134, 255];
