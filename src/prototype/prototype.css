@@ -344,14 +344,18 @@ li:not(:last-child) > .profile-row {
   position: absolute;
   top: calc(100% + 22px);
   left: 0;
-  display: flex;
-  justify-content: center;
-  gap: 18px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
   width: 100%;
-  font-size: 15px;
+  font-size: 16px;
   white-space: nowrap;
-  opacity: 0.6;
+  color: rgb(255 255 255 / 0.75);
   font-variant-numeric: tabular-nums;
+}
+.va-times span:last-child {
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.5);
 }
 .va-bar {
   display: flex;
