@@ -33,6 +33,14 @@ describe('paintBlobs', () => {
     expect(center([left(0.25), right(0.25)]).alpha / 255).toBeGreaterThan(overlapping * 1.3);
   });
 
+  it('paints a weaker blob dimmer', () => {
+    const blob = { x: 0, y: 0, radius: 0.4, color: RED };
+    const { alpha } = center([{ ...blob, strength: 0.5 }]);
+
+    expect(alpha).toBeGreaterThan(0);
+    expect(alpha).toBeLessThan(center([blob]).alpha / 2);
+  });
+
   it('blends the colours where blobs meet', () => {
     const { red, green, blue } = center([left(0.2, RED), right(0.2, BLUE)]);
 

@@ -9,6 +9,7 @@ const PAUSE_MS = 30;
 
 type Path = {
   radius: number;
+  strength?: number;
   color: 'tone' | 'tint' | 'blend' | 'blue';
   /** Swings per second, sideways and up and down. No two match, so the pattern takes long to repeat. */
   pace: readonly [x: number, y: number];
@@ -16,6 +17,9 @@ type Path = {
 };
 
 const PATHS: Path[] = [
+  // two wide, dim lights behind the others, so the gaps between those are never black
+  { radius: 2.4, strength: 0.55, color: 'tone', pace: [0.007, 0.0061], start: [0.2, 0.7] },
+  { radius: 2.4, strength: 0.55, color: 'blue', pace: [0.0083, 0.0061], start: [0.6, 0.2] },
   { radius: 1.04, color: 'tone', pace: [0.0126, 0.0162], start: [0.1, 0.62] },
   { radius: 0.95, color: 'blue', pace: [0.0102, 0.0132], start: [0.55, 0.05] },
   { radius: 0.84, color: 'blend', pace: [0.0156, 0.0114], start: [0.8, 0.4] },
@@ -45,10 +49,11 @@ const draw = (canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, seco
   const tint = toColor(style.getPropertyValue('--tint'));
   const colors = { tone, tint, blend: halfway(tone, tint), blue: BLUE };
 
-  const blobs = PATHS.map(({ radius, color, pace, start }): Blob => ({
+  const blobs = PATHS.map(({ radius, strength, color, pace, start }): Blob => ({
     x: (swing(seconds * pace[0] + start[0]) * 0.46 * width) / SHORT_SIDE_PX,
     y: (swing(seconds * pace[1] + start[1]) * 0.46 * height) / SHORT_SIDE_PX,
     radius,
+    strength,
     color: colors[color],
   }));
 
