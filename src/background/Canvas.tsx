@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
+import { useAnimationLoop } from './useAnimationLoop.ts';
 
 type Draw = (context: CanvasRenderingContext2D, width: number, height: number, seconds: number) => void;
 
@@ -43,14 +44,8 @@ const MAX_PIXEL_RATIO = 2;
 export function Canvas({ kind }: { kind: keyof typeof DRAW }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const canvas = ref.current;
-    const context = canvas?.getContext('2d');
-    if (!canvas || !context) return;
-    const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let frame = 0;
-
-    const draw = (now: number) => {
+  const draw = useCallback(
+    (canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, seconds: number) => {
       const ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
       const { clientWidth: width, clientHeight: height } = canvas;
       // setting the size also clears the canvas
@@ -58,12 +53,11 @@ export function Canvas({ kind }: { kind: keyof typeof DRAW }) {
       canvas.height = Math.round(height * ratio);
       context.scale(ratio, ratio);
       context.fillStyle = context.strokeStyle = getComputedStyle(canvas).color;
-      DRAW[kind](context, width, height, isStill ? 0 : now / 1000);
-      frame = requestAnimationFrame(draw);
-    };
-    frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
-  }, [kind]);
+      DRAW[kind](context, width, height, seconds);
+    },
+    [kind],
+  );
+  useAnimationLoop(ref, draw);
 
   return <canvas ref={ref} aria-hidden className="background-canvas" />;
 }
