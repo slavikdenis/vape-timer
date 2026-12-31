@@ -58,8 +58,9 @@ The last two need browsers once: `bunx playwright install chromium firefox`.
 | `src/ui`         | Shared parts: sheets, dialogs, icons                      |
 | `e2e`            | Browser tests, run in Chromium and Firefox                |
 
-Every pull request gets a preview from Vercel. `main` is the live site. User-facing changes go into
-[CHANGELOG.md](CHANGELOG.md), together with a new version in `package.json`.
+Every pull request gets a preview from Vercel. `main` is the live site. To release, raise the
+version in `package.json` and describe it in [CHANGELOG.md](CHANGELOG.md): once that is on `main` and the checks
+pass, the tag and the GitHub release are made from the changelog entry.
 
 ## License
 
