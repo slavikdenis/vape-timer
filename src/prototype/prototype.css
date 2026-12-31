@@ -313,6 +313,9 @@ li:not(:last-child) > .profile-row {
   .va-ring {
     animation: none;
   }
+  .va-pulse {
+    scale: 1;
+  }
 }
 .va-center {
   position: absolute;
@@ -326,7 +329,11 @@ li:not(:last-child) > .profile-row {
 .va-icon {
   width: 36cqw;
   height: 36cqw;
-  color: var(--tone);
+}
+/* the movement of version 1, 100% to 80% and back, in step with the glow of the ring */
+.va-pulse {
+  scale: calc(0.5 + 0.5 * var(--breath));
+  will-change: transform;
 }
 .va-word {
   margin-top: 3cqw;
@@ -345,19 +352,6 @@ li:not(:last-child) > .profile-row {
   font-size: 15px;
   white-space: nowrap;
   opacity: 0.6;
-  font-variant-numeric: tabular-nums;
-}
-.va-tip + .va-times {
-  top: calc(100% + 56px);
-}
-.va-tip {
-  --out: calc(45.8% + 24px);
-  position: absolute;
-  top: calc(50% - cos(var(--angle)) * var(--out));
-  left: calc(50% + sin(var(--angle)) * var(--out));
-  translate: -50% -50%;
-  font-size: 16px;
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .va-bar {

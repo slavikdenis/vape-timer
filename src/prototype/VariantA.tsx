@@ -2,9 +2,6 @@ import { CloverIcon, FireIcon, PlayIcon, SettingsIcon, WindIcon } from '../ui/ic
 import { type VariantProps, clock } from './model.ts';
 import { Ring } from './parts.tsx';
 
-/** `?variant=A&tip` lets the countdown travel with the end of the ring instead of standing below it. */
-const isAtTip = new URLSearchParams(location.search).has('tip');
-
 /** A, Halo: a big ring that drains once per phase, with the countdown inside. The ring is the button. */
 export function VariantA({ app }: VariantProps) {
   const { profile, timer } = app;
@@ -33,23 +30,22 @@ export function VariantA({ app }: VariantProps) {
           <Ring share={timer.share} phase={timer.phase} width={10} />
           <span className="va-center">
             {isIdle ? (
-              <PlayIcon className="ml-2 size-16" />
+              <span className="va-pulse">
+                <PlayIcon className="ml-2 size-16" />
+              </span>
             ) : (
               <>
-                <Icon className="va-icon" />
+                <span className="va-pulse">
+                  <Icon className="va-icon" />
+                </span>
                 <span className="va-word">{word}</span>
               </>
             )}
           </span>
         </button>
-        {!isIdle && isAtTip && (
-          <span className="va-tip" style={{ '--angle': `${timer.share}turn` } as React.CSSProperties}>
-            {timer.left}
-          </span>
-        )}
         {!isIdle && (
           <p className="va-times">
-            {!isAtTip && <span>{timer.left} s left</span>}
+            <span>{timer.left} s left</span>
             <span>{clock(timer.total)} total</span>
           </p>
         )}
