@@ -2,8 +2,8 @@ import { CloverIcon, FireIcon, PlayIcon, SettingsIcon, WindIcon } from '../ui/ic
 import { type VariantProps, clock } from './model.ts';
 import { Ring } from './parts.tsx';
 
-/** `?variant=A&words` shows the phase as a word instead of an icon. */
-const hasWords = new URLSearchParams(location.search).has('words');
+/** `?variant=A&tip` lets the countdown travel with the end of the ring instead of standing below it. */
+const isAtTip = new URLSearchParams(location.search).has('tip');
 
 /** A, Halo: a big ring that drains once per phase, with the countdown inside. The ring is the button. */
 export function VariantA({ app }: VariantProps) {
@@ -22,30 +22,38 @@ export function VariantA({ app }: VariantProps) {
         </span>
       </button>
 
-      <button
-        type="button"
-        aria-label={timer.status === 'running' ? 'Pause' : 'Start'}
-        onClick={timer.toggle}
-        data-status={timer.status}
-        className="va-ring"
-      >
-        <Ring share={timer.share} phase={timer.phase} width={10} />
-        <span className="va-center" data-words={hasWords}>
-          {isIdle ? (
-            <PlayIcon className="ml-2 size-16" />
-          ) : (
-            <>
-              {hasWords ? (
-                <small className="va-phase">{word}</small>
-              ) : (
-                <Icon role="img" aria-label={word} className="va-icon" />
-              )}
-              <b>{timer.left}</b>
-              <small>{clock(timer.total)}</small>
-            </>
-          )}
-        </span>
-      </button>
+      <div className="va-stage">
+        <button
+          type="button"
+          aria-label={timer.status === 'running' ? 'Pause' : 'Start'}
+          onClick={timer.toggle}
+          data-status={timer.status}
+          className="va-ring"
+        >
+          <Ring share={timer.share} phase={timer.phase} width={10} />
+          <span className="va-center">
+            {isIdle ? (
+              <PlayIcon className="ml-2 size-16" />
+            ) : (
+              <>
+                <Icon className="va-icon" />
+                <span className="va-word">{word}</span>
+              </>
+            )}
+          </span>
+        </button>
+        {!isIdle && isAtTip && (
+          <span className="va-tip" style={{ '--angle': `${timer.share}turn` } as React.CSSProperties}>
+            {timer.left}
+          </span>
+        )}
+        {!isIdle && (
+          <p className="va-times">
+            {!isAtTip && <span>{timer.left} s left</span>}
+            <span>{clock(timer.total)} total</span>
+          </p>
+        )}
+      </div>
 
       <div className="va-bar">
         <button type="button" aria-label="About" onClick={() => app.setSheet('about')}>

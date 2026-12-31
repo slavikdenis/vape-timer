@@ -266,10 +266,15 @@ li:not(:last-child) > .profile-row {
 .va-profile span {
   opacity: 0.55;
 }
-.va-ring {
+.va-stage {
   position: relative;
   align-self: center;
   width: min(60vw, 42dvh, 300px);
+}
+.va-ring {
+  position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
 }
@@ -318,34 +323,42 @@ li:not(:last-child) > .profile-row {
   justify-content: center;
   container-type: inline-size;
 }
-.va-center b {
-  font-size: 22cqw;
-  line-height: 1;
-  font-weight: 350;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
+.va-icon {
+  width: 36cqw;
+  height: 36cqw;
+  color: var(--tone);
 }
-.va-center small {
+.va-word {
+  margin-top: 3cqw;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.va-times {
+  position: absolute;
+  top: calc(100% + 22px);
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
   font-size: 15px;
+  white-space: nowrap;
   opacity: 0.6;
   font-variant-numeric: tabular-nums;
 }
-.va-center[data-words='true'] b {
-  font-size: 30cqw;
-  font-weight: 250;
+.va-tip + .va-times {
+  top: calc(100% + 56px);
 }
-.va-icon {
-  width: 29cqw;
-  height: 29cqw;
-  margin-bottom: 4cqw;
-  color: var(--tone);
-}
-.va-center .va-phase {
-  opacity: 1;
-  color: var(--tone);
-}
-.va-ring[data-status='paused'] b {
-  opacity: 0.45;
+.va-tip {
+  --out: calc(45.8% + 24px);
+  position: absolute;
+  top: calc(50% - cos(var(--angle)) * var(--out));
+  left: calc(50% + sin(var(--angle)) * var(--out));
+  translate: -50% -50%;
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .va-bar {
   display: flex;
