@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { version } from '../../package.json';
 import { Sheet } from '../ui/Sheet.tsx';
-import { MinusIcon, PlusIcon } from '../ui/icons.tsx';
+import { GithubIcon, MinusIcon, PlusIcon } from '../ui/icons.tsx';
 import { About } from './About.tsx';
 import { Ambient } from './Ambient.tsx';
-import { type Profile, type Prototype, BACKGROUNDS } from './model.ts';
+import { type Profile, type Prototype, BACKGROUNDS, clock } from './model.ts';
 
 export const Ratio = ({ profile }: { profile: Profile }) => (
   <span aria-hidden className="ratio">
@@ -179,8 +180,55 @@ function ProfilesSheet({ app }: { app: Prototype }) {
   );
 }
 
+const AUTO_STOP_STEP = 30;
+const AUTO_STOP_MAX = 3600;
+
+/** Off keeps the time visible but still, so nothing jumps when it is switched on. */
+function AutoStop({ app }: { app: Prototype }) {
+  const { stopAfter, shortestStop, setAutoStopTime, toggles } = app;
+  const isOn = toggles.autoStop;
+  const shorter = Math.max(shortestStop, (Math.ceil(stopAfter / AUTO_STOP_STEP) - 1) * AUTO_STOP_STEP);
+  const longer = Math.min(AUTO_STOP_MAX, (Math.floor(stopAfter / AUTO_STOP_STEP) + 1) * AUTO_STOP_STEP);
+
+  return (
+    <div className="flex items-center border-t border-line py-2.5">
+      <label htmlFor="auto-stop" className="mr-auto cursor-pointer">
+        Auto Stop
+      </label>
+      <span className="mr-4 flex items-center gap-1 transition-opacity" style={{ opacity: isOn ? 1 : 0.35 }}>
+        <button
+          type="button"
+          aria-label="Stop sooner"
+          className="round-step"
+          disabled={!isOn || stopAfter <= shortestStop}
+          onClick={() => setAutoStopTime(shorter)}
+        >
+          <MinusIcon className="size-3" />
+        </button>
+        <output className="w-14 text-center tabular-nums">{clock(stopAfter)}</output>
+        <button
+          type="button"
+          aria-label="Stop later"
+          className="round-step"
+          disabled={!isOn || stopAfter >= AUTO_STOP_MAX}
+          onClick={() => setAutoStopTime(longer)}
+        >
+          <PlusIcon className="size-3" />
+        </button>
+      </span>
+      <input
+        id="auto-stop"
+        type="checkbox"
+        role="switch"
+        className="switch"
+        checked={isOn}
+        onChange={() => app.toggle('autoStop')}
+      />
+    </div>
+  );
+}
+
 const TOGGLES = [
-  ['autoStop', 'Auto Stop after 5 min'],
   ['wakeLock', 'Keep the screen on'],
   ['vibrations', 'Vibrate when it is time to inhale'],
 ] as const;
@@ -188,7 +236,19 @@ const TOGGLES = [
 export const Sheets = ({ app }: { app: Prototype }) => (
   <>
     <ProfilesSheet app={app} />
-    <Sheet title="Settings" isOpen={app.sheet === 'settings'} onClose={() => app.setSheet(null)}>
+    <Sheet
+      title="Settings"
+      isOpen={app.sheet === 'settings'}
+      onClose={() => app.setSheet(null)}
+      footer={
+        <>
+          <span className="text-xs">Version: {version}</span>
+          <a href="https://github.com/slavikdenis/vape-timer" target="_blank" aria-label="Source on GitHub">
+            <GithubIcon className="size-7.5 fill-white" />
+          </a>
+        </>
+      }
+    >
       <h3 className="mt-3 mb-3 text-sm text-ink/60">Background</h3>
       <div className="mb-5 grid grid-cols-4 gap-2">
         {BACKGROUNDS.map((kind) => (
@@ -204,6 +264,7 @@ export const Sheets = ({ app }: { app: Prototype }) => (
           </button>
         ))}
       </div>
+      <AutoStop app={app} />
       {TOGGLES.map(([key, label]) => (
         <label
           key={key}

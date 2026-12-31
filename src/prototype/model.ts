@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 export type Profile = { id: string; name: string; heat: number; blaze: number; isCustom?: boolean };
 
@@ -21,6 +21,25 @@ export function usePrototype(speed: number, defaultBackground: Background) {
   const [sheet, setSheet] = useState<'profiles' | 'settings' | 'about' | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const elapsedRef = useRef(0);
+  const [autoStopTime, setAutoStopTime] = useState(300);
+
+  const profile = profiles.find(({ id }) => id === profileId) ?? PRESETS[0];
+  const roundLength = profile.heat + profile.blaze;
+  /** Never shorter than one full round, as in the app today. */
+  const stopAfter = Math.max(autoStopTime, roundLength);
+
+  const reset = () => {
+    setIsRunning(false);
+    elapsedRef.current = 0;
+    setElapsed(0);
+  };
+
+  const advance = useEffectEvent((passed: number) => {
+    elapsedRef.current += passed;
+    if (toggles.autoStop && elapsedRef.current > stopAfter) reset();
+    else setElapsed(elapsedRef.current);
+  });
 
   useEffect(() => {
     if (!isRunning) return;
@@ -28,23 +47,16 @@ export function usePrototype(speed: number, defaultBackground: Background) {
     let frame = requestAnimationFrame(function tick(now) {
       const passed = ((now - last) / 1000) * speed;
       last = now;
-      setElapsed((value) => value + Math.max(0, passed));
+      advance(Math.max(0, passed));
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
   }, [isRunning, speed]);
 
-  const profile = profiles.find(({ id }) => id === profileId) ?? PRESETS[0];
-  const roundLength = profile.heat + profile.blaze;
   const intoRound = elapsed % roundLength;
   const isHeating = intoRound < profile.heat;
   const length = isHeating ? profile.heat : profile.blaze;
   const into = isHeating ? intoRound : intoRound - profile.heat;
-
-  const reset = () => {
-    setIsRunning(false);
-    setElapsed(0);
-  };
 
   return {
     profiles,
@@ -67,6 +79,9 @@ export function usePrototype(speed: number, defaultBackground: Background) {
     },
     background: chosenBackground ?? defaultBackground,
     setBackground,
+    stopAfter,
+    shortestStop: roundLength,
+    setAutoStopTime,
     toggles,
     toggle: (key: keyof typeof toggles) => setToggles((all) => ({ ...all, [key]: !all[key] })),
     sheet,

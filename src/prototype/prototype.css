@@ -867,3 +867,7 @@ li:not(:last-child) > .profile-row {
 .proto .switch:not(:checked) {
   background-color: rgb(127 127 127 / 0.4);
 }
+.round-step:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
