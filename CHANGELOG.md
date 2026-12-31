@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.0.1](https://github.com/slavikdenis/vape-timer/compare/v1.1.0...main)
+
+### Changed
+
+- A new app icon in the style of version 2, also in 512 px and in a form Android can cut to its own shape.
+
 ## [v2.0.0](https://github.com/slavikdenis/vape-timer/compare/v1.1.0...main)
 
 ### Added

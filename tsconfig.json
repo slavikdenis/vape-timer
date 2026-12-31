@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["vite/client", "vite-plugin-pwa/react", "node"]
   },
-  "include": ["src", "e2e", "*.config.ts"]
+  "include": ["src", "e2e", "scripts", "*.config.ts"]
 }

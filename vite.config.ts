@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'prompt',
       manifest: false,
       workbox: {
-        globPatterns: ['**/*.{html,js,css,json,png,woff2}'],
+        globPatterns: ['**/*.{html,js,css,json,png,svg,woff2}'],
         globIgnores: ['sw-*.js'],
         clientsClaim: true,
         cleanupOutdatedCaches: true,
