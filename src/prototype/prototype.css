@@ -271,6 +271,11 @@ li:not(:last-child) > .profile-row {
   align-self: center;
   width: min(60vw, 42dvh, 300px);
 }
+@media (width < 640px) {
+  .va-stage {
+    width: min(48vw, 42dvh);
+  }
+}
 .va-ring {
   position: relative;
   display: block;

@@ -31,7 +31,7 @@ export function VariantA({ app }: VariantProps) {
           <span className="va-center">
             {isIdle ? (
               <span className="va-pulse">
-                <PlayIcon className="ml-2 size-16" />
+                <PlayIcon className="ml-[3cqw] size-[28cqw]" />
               </span>
             ) : (
               <>
