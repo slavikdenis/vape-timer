@@ -3,10 +3,8 @@ import { ProgressRing } from './ProgressRing.tsx';
 import type { ClockStatus } from './clock.ts';
 import { type phaseAt, formatDuration } from './phases.ts';
 
-const PHASES = {
-  HEATING: { word: 'Heating', Icon: FireIcon },
-  BLAZE: { word: 'Inhale', Icon: WindIcon },
-};
+const WORDS = { HEATING: 'Heating', BLAZE: 'Inhale' };
+const ICONS = { PLAY: PlayIcon, HEATING: FireIcon, BLAZE: WindIcon };
 
 const ACTIONS = { IDLE: 'Start timer', RUNNING: 'Pause timer', PAUSED: 'Resume timer' };
 
@@ -22,8 +20,7 @@ type HaloProps = {
 export function Halo({ status, elapsedMs, current, onStart, onPause }: HaloProps) {
   const isRunning = status === 'RUNNING';
   const isActive = status !== 'IDLE';
-  const phase = PHASES[current.phase];
-  const Icon = isRunning ? phase.Icon : PlayIcon;
+  const shownIcon = isRunning ? current.phase : 'PLAY';
 
   return (
     <div className="halo" data-status={status}>
@@ -35,12 +32,15 @@ export function Halo({ status, elapsedMs, current, onStart, onPause }: HaloProps
       >
         <ProgressRing phaseMs={current.phaseMs} leftMs={current.leftMs} isRunning={isRunning} />
         <span className="halo-icon">
-          <Icon className={isRunning ? 'size-full' : 'ml-[7%] size-full'} />
+          {/* all of them stay in place, so one can fade into the next */}
+          {Object.entries(ICONS).map(([name, Icon]) => (
+            <Icon key={name} data-icon={name} data-shown={name === shownIcon || undefined} />
+          ))}
         </span>
       </button>
 
       <p role="status" className="sr-only">
-        {isActive && (isRunning ? phase.word : 'Paused')}
+        {isActive && (isRunning ? WORDS[current.phase] : 'Paused')}
       </p>
       {isActive && (
         <div className="halo-times">

@@ -5,6 +5,7 @@ export { expect };
 declare global {
   interface Window {
     vibrations: VibratePattern[];
+    fades: string[];
   }
 }
 

@@ -74,6 +74,38 @@ test('ring and icon keep breathing evenly through pause, resume and a phase chan
   expect(Math.abs(after[0].time - after[1].time)).toBeLessThan(20);
 });
 
+test('icons fade into each other when the timer starts, changes phase and pauses', async ({ page }) => {
+  await store(page, using(5, 5));
+  await open(page);
+  await page.evaluate(() => {
+    window.fades = [];
+    document.addEventListener('transitionrun', ({ target, propertyName }) => {
+      const icon = (target as Element).getAttribute('data-icon');
+      if (icon && propertyName === 'opacity') window.fades.push(icon);
+    });
+  });
+  const visibleIcons = () =>
+    page
+      .locator('.halo-icon svg')
+      .evaluateAll((icons) =>
+        icons
+          .filter((icon) => Number(getComputedStyle(icon).opacity) > 0)
+          .map((icon) => icon.getAttribute('data-icon')),
+      );
+  const expectFade = async (from: string, to: string) => {
+    await expect.poll(visibleIcons).toEqual([to]);
+    expect(await page.evaluate(() => window.fades.splice(0).sort())).toEqual([from, to].sort());
+  };
+  expect(await visibleIcons()).toEqual(['PLAY']);
+
+  await button(page, 'Start timer').click();
+  await expectFade('PLAY', 'HEATING');
+  await pass(page, 5_100);
+  await expectFade('HEATING', 'BLAZE');
+  await button(page, 'Pause timer').click();
+  await expectFade('BLAZE', 'PLAY');
+});
+
 test('the ring drains to nothing in each phase and holds while paused', async ({ page }) => {
   await open(page);
   /** What is left of the ring, 1 to 0. */
