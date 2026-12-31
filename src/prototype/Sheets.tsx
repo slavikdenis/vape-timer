@@ -103,6 +103,7 @@ function ProfilesSheet({ app }: { app: Prototype }) {
         )
       }
     >
+      <SheetGlow app={app} />
       {draft ? (
         <form
           className="py-2"
@@ -133,7 +134,7 @@ function ProfilesSheet({ app }: { app: Prototype }) {
           </div>
         </form>
       ) : (
-        <ul>
+        <ul className="sheet-group">
           {app.profiles.map((profile) => (
             <li key={profile.id} className="flex items-center">
               <button
@@ -195,7 +196,10 @@ function AutoStop({ app }: { app: Prototype }) {
       <label htmlFor="auto-stop" className="mr-auto cursor-pointer">
         Auto Stop
       </label>
-      <span className="mr-4 flex items-center gap-1 transition-opacity" style={{ opacity: isOn ? 1 : 0.35 }}>
+      <span
+        className="stepper mr-3 flex items-center gap-1 transition-opacity"
+        style={{ opacity: isOn ? 1 : 0.35 }}
+      >
         <button
           type="button"
           aria-label="Stop sooner"
@@ -233,6 +237,10 @@ const TOGGLES = [
   ['vibrations', 'Vibrate when it is time to inhale'],
 ] as const;
 
+/** The aurora continues inside the sheets; the livelier backgrounds would get in the way of reading. */
+const SheetGlow = ({ app }: { app: Prototype }) =>
+  app.background === 'Aurora' ? <Ambient kind="Aurora" /> : null;
+
 export const Sheets = ({ app }: { app: Prototype }) => (
   <>
     <ProfilesSheet app={app} />
@@ -249,6 +257,7 @@ export const Sheets = ({ app }: { app: Prototype }) => (
         </>
       }
     >
+      <SheetGlow app={app} />
       <h3 className="mt-3 mb-3 text-sm text-ink/60">Background</h3>
       <div className="mb-5 grid grid-cols-4 gap-2">
         {BACKGROUNDS.map((kind) => (
@@ -264,24 +273,27 @@ export const Sheets = ({ app }: { app: Prototype }) => (
           </button>
         ))}
       </div>
-      <AutoStop app={app} />
-      {TOGGLES.map(([key, label]) => (
-        <label
-          key={key}
-          className="flex cursor-pointer items-center justify-between border-t border-line py-3.5"
-        >
-          {label}
-          <input
-            type="checkbox"
-            role="switch"
-            className="switch"
-            checked={app.toggles[key]}
-            onChange={() => app.toggle(key)}
-          />
-        </label>
-      ))}
+      <div className="sheet-group">
+        <AutoStop app={app} />
+        {TOGGLES.map(([key, label]) => (
+          <label
+            key={key}
+            className="flex cursor-pointer items-center justify-between border-t border-line py-3.5"
+          >
+            {label}
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              checked={app.toggles[key]}
+              onChange={() => app.toggle(key)}
+            />
+          </label>
+        ))}
+      </div>
     </Sheet>
     <Sheet title="About" isOpen={app.sheet === 'about'} onClose={() => app.setSheet(null)}>
+      <SheetGlow app={app} />
       <About profile={app.profile} />
     </Sheet>
   </>
