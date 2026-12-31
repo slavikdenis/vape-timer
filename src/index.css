@@ -213,13 +213,76 @@
   .background-canvas {
     color: var(--tone);
   }
+  /* Each light swings sideways and up and down at its own pace, so together they wander on curves that
+     take minutes to repeat. Only transforms move: the lights are painted once. */
   .aurora {
-    opacity: 0.55;
+    container-type: size;
+    overflow: hidden;
+  }
+  .aurora i {
+    --light: var(--tone);
+    --size: 115cqmin;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--light), transparent);
+    opacity: 0.38;
+    animation:
+      wander-x 26s ease-in-out infinite alternate,
+      wander-y 19s ease-in-out infinite alternate,
+      swell 14s ease-in-out infinite alternate;
+  }
+  .aurora i:nth-child(2) {
+    --light: #6f86ff;
+    opacity: 0.28;
+    animation-duration: 34s, 25s, 20s;
+    animation-delay: -18s, -6s, 0s;
+    animation-direction: alternate-reverse;
+  }
+  .aurora i:nth-child(3) {
+    --light: color-mix(in oklab, var(--tone), var(--tint) 50%);
+    --size: 85cqmin;
+    opacity: 0.26;
+    animation-duration: 21s, 30s, 16s;
+    animation-delay: -8s, -22s, -4s;
+  }
+  .aurora i:nth-child(4) {
+    --size: 70cqmin;
+    opacity: 0.3;
+    animation-duration: 29s, 22s, 12s;
+    animation-delay: -24s, -14s, -10s;
+    animation-direction: alternate-reverse, alternate, alternate;
+  }
+  @keyframes wander-x {
+    from {
+      transform: translateX(-48cqw);
+    }
+    to {
+      transform: translateX(48cqw);
+    }
+  }
+  @keyframes wander-y {
+    from {
+      translate: 0 -44cqh;
+    }
+    to {
+      translate: 0 44cqh;
+    }
+  }
+  @keyframes swell {
+    to {
+      scale: 1.25;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .ring-glow,
-    .halo-icon {
+    .halo-icon,
+    .aurora i {
       animation-play-state: paused;
     }
     /* icons still fade, but nothing moves */
@@ -248,8 +311,8 @@
   .swatch-view {
     @apply relative isolate mb-1.5 block h-21 overflow-hidden rounded-[20px] bg-page inset-ring inset-ring-line;
   }
-  .swatch-view .aurora {
-    opacity: 0.85;
+  .swatch-view .aurora i {
+    opacity: 0.75;
   }
   .swatch:has(:checked) .swatch-view {
     box-shadow: 0 0 0 2px var(--color-solid);
@@ -281,8 +344,8 @@
     @apply mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none flex-col overflow-hidden rounded-t-4xl bg-panel text-ink inset-shadow-[0_1px_0_rgb(255_255_255/0.1)] open:flex;
     @apply sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-4xl;
   }
-  .sheet > .aurora {
-    opacity: 0.38;
+  .sheet .aurora {
+    opacity: 0.75;
   }
   .sheet-footer {
     @apply flex items-center justify-between px-6 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom)-0.75rem)] text-ink/65 max-[400px]:px-4;
