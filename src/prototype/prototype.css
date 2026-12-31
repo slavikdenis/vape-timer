@@ -277,8 +277,37 @@ li:not(:last-child) > .profile-row {
   width: 100%;
   overflow: visible;
 }
+/* The ring glows in the rhythm of a calm breath: in a little faster than out. The rhythm lives on the
+   button, not on the arc, so it runs on when a new phase brings a new arc. */
+@property --breath {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.6;
+}
+.va-ring {
+  animation: ring-breath 5s infinite;
+}
+.va-ring[data-status='paused'] {
+  animation-play-state: paused;
+}
 .va-ring circle:nth-child(2) {
-  opacity: 0.6;
+  opacity: var(--breath);
+}
+@keyframes ring-breath {
+  from,
+  to {
+    --breath: 0.6;
+    animation-timing-function: ease-in-out;
+  }
+  44% {
+    --breath: 1;
+    animation-timing-function: ease-in-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .va-ring {
+    animation: none;
+  }
 }
 .va-center {
   position: absolute;
