@@ -7,6 +7,7 @@ import { VIBRATION, vibrate } from './device/vibration.ts';
 import { ProfilesSheet } from './profiles/ProfilesSheet.tsx';
 import { roundSeconds } from './profiles/profiles.ts';
 import { useProfiles } from './profiles/useProfiles.ts';
+import { Switcher } from './prototype/Switcher.tsx';
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx';
 import { SettingsSheet } from './settings/SettingsSheet.tsx';
 import { autoStopSeconds } from './settings/settings.ts';
@@ -63,6 +64,7 @@ export function App() {
   return (
     <main data-phase={current.phase} className="screen">
       <BackgroundView kind={settings.background} />
+      <Switcher />
 
       <button
         type="button"
