@@ -29,10 +29,10 @@ describe('phaseAt', () => {
 
 describe('formatDuration', () => {
   it.each([
-    [0, '00:00'],
-    [9.99, '00:09'],
-    [60, '01:00'],
-    [75, '01:15'],
+    [0, '0:00'],
+    [9.99, '0:09'],
+    [60, '1:00'],
+    [75, '1:15'],
     [3600, '60:00'],
   ])('%d s is %s', (value, expected) => {
     expect(formatDuration(value)).toBe(expected);

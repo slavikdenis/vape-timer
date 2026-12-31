@@ -1,23 +1,22 @@
 import { type ReactNode, useId } from 'react';
-import { InfoPopover } from './InfoPopover.tsx';
 
 type SwitchFieldProps = {
   title: string;
-  help: ReactNode;
   isChecked: boolean;
   onChange: (isChecked: boolean) => void;
-  isSupported: boolean;
+  isSupported?: boolean;
+  /** Shown between the title and the switch. */
+  children?: ReactNode;
 };
 
-export function SwitchField({ title, help, isChecked, onChange, isSupported }: SwitchFieldProps) {
+export function SwitchField({ title, isChecked, onChange, isSupported = true, children }: SwitchFieldProps) {
   const id = useId();
   const noteId = useId();
 
   return (
-    <div className="mb-4 flex items-center">
-      <InfoPopover title={title}>{help}</InfoPopover>
-      <div className="mr-auto pl-3">
-        <label htmlFor={id} className="font-medium whitespace-nowrap">
+    <div className="flex min-h-14.5 items-center gap-3">
+      <div className="mr-auto">
+        <label htmlFor={id} className={isSupported ? 'cursor-pointer' : ''}>
           {title}
         </label>
         {!isSupported && (
@@ -26,6 +25,7 @@ export function SwitchField({ title, help, isChecked, onChange, isSupported }: S
           </p>
         )}
       </div>
+      {children}
       <input
         id={id}
         type="checkbox"

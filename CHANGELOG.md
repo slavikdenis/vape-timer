@@ -9,20 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- About: what the timer is for, how the phases work and what you can change.
+- A new design: one ring that drains in every phase, an icon for the phase, and everything else kept quiet.
+- Profiles: presets for a session in steps (180°, 190°, 205°), and your own with a name, times and temperature.
+  They can be exported and imported as text. Times changed in version 1 come back as a profile.
+- Moving backgrounds: Aurora, Embers, Waves, or none.
+- About: what the timer is for and how it works.
 - Settings say so when the browser cannot vibrate or keep the screen on.
+- Visits are counted anonymously with Vercel Web Analytics, without cookies.
 
 ### Fixed
 
 - Offline mode works again: the service worker listed a file that did not exist, so it never installed.
 - The timer follows the clock, so it no longer runs late on slow devices.
-- Auto Stop vibrates when it ends a session, and respects the Vibrations setting.
+- Auto Stop vibrates when it ends a session, and respects the vibration setting.
 
 ### Changed
 
-- Rebuilt on Vite, React 19 and Tailwind CSS instead of Next.js and Chakra UI. Saved settings carry over.
-- Settings open as a bottom sheet on narrow screens, which a swipe down closes, and as a centered modal on wide ones.
+- Settings and the other panels open as a bottom sheet on narrow screens, which a swipe down closes, and as a
+  centered modal on wide ones.
+- Auto Stop changes in steps of 30 seconds instead of 5.
 - A new version is offered in a message inside the app, and never while a session is running.
+- Rebuilt on Vite, React 19 and Tailwind CSS instead of Next.js and Chakra UI. Saved settings carry over.
 
 ## [v1.4.0](https://github.com/slavikdenis/vape-timer/compare/v1.1.0...v1.4.0)
 

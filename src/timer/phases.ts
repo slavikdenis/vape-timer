@@ -13,9 +13,7 @@ export function phaseAt(elapsedMs: number, { heatingMs, blazeMs }: RoundLengths)
   return { phase, leftMs, phaseMs: isHeating ? heatingMs : blazeMs };
 }
 
-const twoDigits = (value: number) => String(value).padStart(2, '0');
-
 export function formatDuration(seconds: number) {
   const whole = Math.floor(seconds);
-  return `${twoDigits(Math.floor(whole / 60))}:${twoDigits(whole % 60)}`;
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }

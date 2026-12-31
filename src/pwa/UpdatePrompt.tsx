@@ -15,16 +15,12 @@ export function UpdatePrompt({ isTimerIdle }: { isTimerIdle: boolean }) {
       title="New version available"
       onClose={() => setIsUpdateReady(false)}
       action={
-        <button
-          type="button"
-          onClick={() => void updateServiceWorker()}
-          className="button mt-3 bg-info text-page hover:bg-info/85"
-        >
+        <button type="button" onClick={() => void updateServiceWorker()} className="solid-button mt-3">
           Reload
         </button>
       }
     >
-      Reload to update. Your settings stay.
+      Reload to update. Your profiles and settings stay.
     </Toast>
   );
 }

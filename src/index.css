@@ -1,69 +1,52 @@
 @import 'tailwindcss';
 
-@custom-variant short (@media (max-height: 480px));
+@font-face {
+  font-family: 'Geist';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2')
+    format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-page: #1a202c;
-  --color-panel: #2d3748;
+  --color-page: #10141b;
+  --color-panel: #12171f;
+  --color-raised: #1e2531;
   --color-ink: rgb(255 255 255 / 0.92);
-  --color-line: rgb(255 255 255 / 0.16);
-  --color-track: color-mix(in srgb, #718096 10%, #1a202c);
-  --color-muted: #718096;
-  --color-brand: #38a169;
-  --color-brand-dark: #2f855a;
-  --color-brand-soft: #9ae6b4;
-  --color-heat: #dd6b20;
-  --color-resume: #00a3c4;
-  --color-danger: #f56565;
-  --color-danger-soft: #feb2b2;
-  --color-info: #90cdf4;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-solid: #e2e4e7;
+  --color-heat: #ff8a4c;
+  --color-blaze: #5fdba0;
+}
 
-  --animate-breathe: breathe 2s ease-in-out infinite alternate;
-  --animate-ring-left: ring-left linear both;
-  --animate-ring-right: ring-right linear both;
-  --animate-ring-tip: ring-tip linear both;
-  --animate-appear: appear 0.2s ease-out;
-
-  @keyframes breathe {
-    to {
-      transform: scale(0.8);
-    }
-  }
-  /* the right cover waits two degrees further, or its edge would show at the bottom of the ring */
-  @keyframes ring-left {
-    from {
-      transform: rotate(360deg);
-    }
-    50%,
-    to {
-      transform: rotate(180deg);
-    }
-  }
-  @keyframes ring-right {
-    from,
-    49.44% {
-      transform: rotate(182deg);
-    }
-    to {
-      transform: rotate(0deg);
-    }
-  }
-  @keyframes ring-tip {
-    from {
-      transform: rotate(360deg);
-    }
-    to {
-      transform: rotate(0deg);
-    }
-  }
-  @keyframes appear {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-  }
+/* the colour of the phase, and the second one the aurora mixes it with; registered so they can fade */
+@property --tone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff8a4c;
+}
+@property --tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff5fa8;
+}
+/* what is left of the phase: 1 is a full ring, 0 an empty one */
+@property --share {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
 }
 
 @layer base {
@@ -72,54 +55,255 @@
   }
   body {
     @apply overflow-hidden bg-page font-sans text-ink;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-solid);
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  .button {
-    @apply h-10 cursor-pointer rounded-md px-4 font-semibold transition-colors;
+  .screen {
+    @apply relative isolate grid h-dvh grid-rows-[auto_1fr_auto] justify-items-center overflow-hidden p-6 max-[400px]:p-4;
+    --tone: var(--color-heat);
   }
-  .small-button {
-    @apply h-7.5 cursor-pointer touch-manipulation rounded-md border border-line px-3 text-sm font-medium transition not-disabled:hover:bg-white/8 disabled:cursor-not-allowed disabled:opacity-40;
-  }
-  .icon-button {
-    @apply inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/8;
-  }
-  .step-button {
-    @apply inline-flex h-7 w-8 cursor-pointer touch-manipulation items-center justify-center rounded-md bg-white/8 transition-colors not-disabled:hover:bg-white/16 disabled:cursor-not-allowed;
-  }
-  .step-button:disabled svg {
-    @apply opacity-40;
+  .screen[data-phase='BLAZE'] {
+    --tone: var(--color-blaze);
+    --tint: #38b6ff;
   }
 
+  /* ---------- buttons ---------- */
+  .pill,
+  .quiet-button,
+  .solid-button {
+    @apply inline-flex h-11 cursor-pointer touch-manipulation items-center justify-center rounded-full transition-colors;
+  }
+  .pill {
+    @apply bg-white/7 hover:bg-white/12;
+  }
+  .quiet-button {
+    @apply h-10 bg-white/8 px-4 text-[15px] not-disabled:hover:bg-white/14 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .solid-button {
+    @apply h-10 bg-solid px-4.5 text-[15px] font-semibold text-panel hover:bg-white;
+  }
+  .corner-button {
+    @apply grid size-12 cursor-pointer touch-manipulation place-items-center rounded-full text-ink/75 transition-colors hover:text-white;
+  }
+  .round-button {
+    @apply grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full bg-white/10 transition-colors not-disabled:hover:bg-white/18 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  /* ---------- the ring ---------- */
+  .halo {
+    @apply relative w-[min(48vw,42dvh)] self-center sm:w-[min(60vw,42dvh,300px)];
+  }
+  .halo-button {
+    @apply relative block aspect-square w-full cursor-pointer touch-manipulation rounded-full;
+  }
+  .halo-icon {
+    @apply absolute inset-[30%];
+  }
+  .halo[data-status='IDLE'] .halo-icon {
+    @apply inset-[35%];
+  }
+  .halo-times {
+    @apply absolute top-[calc(100%+1.375rem)] left-1/2 -translate-x-1/2 text-center whitespace-nowrap text-white/80 tabular-nums;
+  }
+  /* a phone held sideways has room next to the ring, not below it */
+  @media (max-height: 480px) {
+    .halo-times {
+      @apply top-1/2 left-[calc(100%+1.5rem)] translate-x-0 -translate-y-1/2 text-left;
+    }
+  }
+
+  .ring-shape {
+    color: var(--tone);
+  }
+  .ring-shape svg {
+    @apply absolute inset-0 size-full fill-none stroke-current stroke-10;
+    stroke-linecap: round;
+  }
+  .ring-glow,
+  .ring-drain {
+    @apply absolute inset-0;
+  }
+  .ring-drain {
+    animation: ring-drain linear both;
+  }
+  .ring-arc {
+    mask-image: conic-gradient(#000 calc(var(--share) * 1turn), transparent 0);
+  }
+  .ring-tip {
+    rotate: calc(var(--share) * 1turn);
+  }
+  @keyframes ring-drain {
+    from {
+      --share: 1;
+    }
+    to {
+      --share: 0;
+    }
+  }
+
+  /* Ring and icon breathe together, in a little faster than out. They pause with the timer. */
+  .ring-glow {
+    opacity: 0.6;
+    animation: glow 5s infinite;
+  }
+  .halo-icon {
+    animation: breathe 5s infinite;
+  }
+  .halo[data-status='PAUSED'] :is(.ring-glow, .halo-icon) {
+    animation-play-state: paused;
+  }
+  @keyframes glow {
+    from,
+    to {
+      opacity: 0.6;
+      animation-timing-function: ease-in-out;
+    }
+    44% {
+      opacity: 1;
+      animation-timing-function: ease-in-out;
+    }
+  }
+  @keyframes breathe {
+    from,
+    to {
+      transform: scale(0.8);
+      animation-timing-function: ease-in-out;
+    }
+    44% {
+      transform: scale(1);
+      animation-timing-function: ease-in-out;
+    }
+  }
+
+  /* ---------- backgrounds ---------- */
+  .aurora,
+  .background-canvas {
+    @apply pointer-events-none absolute inset-0 -z-1 size-full;
+    transition:
+      --tone 1.2s,
+      --tint 1.2s;
+  }
+  .background-canvas {
+    color: var(--tone);
+  }
+  /* Each light swings sideways and up and down at its own pace, so together they wander on curves that
+     take minutes to repeat. Only transforms move: the lights are painted once. */
+  .aurora {
+    container-type: size;
+    overflow: hidden;
+  }
+  .aurora i {
+    --light: var(--tone);
+    --size: 115cqmin;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--light), transparent);
+    opacity: 0.38;
+    animation:
+      wander-x 26s ease-in-out infinite alternate,
+      wander-y 19s ease-in-out infinite alternate,
+      swell 14s ease-in-out infinite alternate;
+  }
+  .aurora i:nth-child(2) {
+    --light: #6f86ff;
+    opacity: 0.28;
+    animation-duration: 34s, 25s, 20s;
+    animation-delay: -18s, -6s, 0s;
+    animation-direction: alternate-reverse;
+  }
+  .aurora i:nth-child(3) {
+    --light: color-mix(in oklab, var(--tone), var(--tint) 50%);
+    --size: 85cqmin;
+    opacity: 0.26;
+    animation-duration: 21s, 30s, 16s;
+    animation-delay: -8s, -22s, -4s;
+  }
+  .aurora i:nth-child(4) {
+    --size: 70cqmin;
+    opacity: 0.3;
+    animation-duration: 29s, 22s, 12s;
+    animation-delay: -24s, -14s, -10s;
+    animation-direction: alternate-reverse, alternate, alternate;
+  }
+  @keyframes wander-x {
+    from {
+      transform: translateX(-48cqw);
+    }
+    to {
+      transform: translateX(48cqw);
+    }
+  }
+  @keyframes wander-y {
+    from {
+      translate: 0 -44cqh;
+    }
+    to {
+      translate: 0 44cqh;
+    }
+  }
+  @keyframes swell {
+    to {
+      scale: 1.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring-glow,
+    .halo-icon,
+    .aurora i {
+      animation-play-state: paused;
+    }
+  }
+
+  /* ---------- controls in the sheets ---------- */
+  .rows {
+    @apply rounded-3xl bg-white/5.5 px-4.5 py-1;
+  }
+  .rows > * + * {
+    @apply border-t border-line;
+  }
+  .form-row {
+    @apply flex min-h-14.5 items-center justify-between;
+  }
   .switch {
-    @apply h-7 w-12.5 shrink-0 cursor-pointer appearance-none rounded-full bg-white/24 p-0.5 transition-colors checked:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-40;
-    @apply before:block before:size-6 before:rounded-full before:bg-white before:transition-transform checked:before:translate-x-5.5;
+    @apply h-7 w-12.5 shrink-0 cursor-pointer appearance-none rounded-full bg-white/14 p-0.5 transition-colors checked:bg-solid disabled:cursor-not-allowed disabled:opacity-40;
+    @apply before:block before:size-6 before:rounded-full before:bg-white/75 before:transition checked:before:translate-x-5.5 checked:before:bg-panel;
   }
-  .checkbox {
-    @apply grid size-5 shrink-0 cursor-pointer appearance-none place-items-center rounded-xs border-2 border-line checked:border-brand-soft checked:bg-brand-soft;
-    @apply checked:before:mb-0.5 checked:before:h-2.5 checked:before:w-1.5 checked:before:rotate-45 checked:before:border-r-2 checked:before:border-b-2 checked:before:border-page;
+  .swatch {
+    @apply cursor-pointer text-center text-[13px] text-ink/65 capitalize has-checked:text-ink;
+  }
+  .swatch-view {
+    @apply relative isolate mb-1.5 block h-21 overflow-hidden rounded-[20px] bg-page inset-ring inset-ring-line;
+  }
+  .swatch-view .aurora i {
+    opacity: 0.75;
+  }
+  .swatch:has(:checked) .swatch-view {
+    box-shadow: 0 0 0 2px var(--color-solid);
+  }
+  .swatch:has(:focus-visible) .swatch-view {
+    outline: 2px solid var(--color-solid);
+    outline-offset: 4px;
+  }
+  .ratio {
+    @apply flex h-1 w-13 shrink-0 gap-[3px] opacity-80 max-[400px]:hidden;
+  }
+  .ratio i {
+    @apply basis-0 rounded-full bg-heat last:bg-blaze;
   }
 
-  .ring-progress {
-    @apply relative size-[170px];
-
-    > div {
-      @apply absolute inset-y-0 w-1/2 overflow-hidden;
-    }
-    svg {
-      @apply absolute top-0 size-[170px] max-w-none fill-none;
-      stroke-width: 8;
-      stroke-linecap: round;
-    }
-    div > svg {
-      stroke-linecap: butt;
-    }
-    svg[style] {
-      will-change: transform;
-    }
-  }
-
+  /* ---------- dialogs ---------- */
   /* a dialog leaves the way it came: same distance, and ease-in mirrors ease-out */
   .sheet,
   .alert,
@@ -132,21 +316,26 @@
   }
   /* a sheet at the bottom of a narrow screen, a centered modal on a wide one */
   .sheet {
-    @apply mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none flex-col overflow-hidden rounded-t-2xl bg-panel text-ink shadow-2xl open:flex;
-    @apply sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-xl;
+    @apply mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none flex-col overflow-hidden rounded-t-4xl bg-panel text-ink inset-shadow-[0_1px_0_rgb(255_255_255/0.1)] open:flex;
+    @apply sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-4xl;
+  }
+  .sheet .aurora {
+    opacity: 0.75;
   }
   .sheet-footer {
-    @apply flex items-center justify-between px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom)-0.75rem)] not-empty:border-t not-empty:border-line max-[400px]:px-4;
+    @apply flex items-center justify-between px-6 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom)-0.75rem)] text-ink/65 max-[400px]:px-4;
   }
   .alert {
-    @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-panel text-ink shadow-2xl;
+    @apply m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-raised text-ink shadow-2xl;
   }
   .toast {
-    @apply inset-x-0 top-2 bottom-auto mx-auto w-[calc(100%-1rem)] max-w-md items-start gap-3 rounded-md bg-[#2c4356] px-4 py-3 text-ink shadow-lg open:flex;
+    @apply inset-x-0 top-4 bottom-auto mx-auto w-[calc(100%-2rem)] max-w-md items-start gap-3 rounded-3xl bg-raised px-5 py-4 text-ink shadow-lg open:flex;
   }
-  .sheet::backdrop,
+  .sheet::backdrop {
+    background-color: rgb(6 8 12 / 0.34);
+  }
   .alert::backdrop {
-    background-color: rgb(0 0 0 / 0.48);
+    background-color: rgb(6 8 12 / 0.6);
   }
 
   /* `--pulled` is how far a finger has pulled the sheet down, as a share of its height */
@@ -155,7 +344,7 @@
     transition: none;
   }
   .sheet[data-pulled]::backdrop {
-    background-color: rgb(0 0 0 / calc(0.48 * (1 - var(--pulled))));
+    background-color: rgb(6 8 12 / calc(0.34 * (1 - var(--pulled))));
     transition: none;
   }
 
@@ -191,17 +380,6 @@
     .sheet::backdrop,
     .alert::backdrop {
       background-color: transparent;
-    }
-  }
-
-  .info-popover {
-    @apply m-auto w-80 max-w-[calc(100vw-1rem)] rounded-md border border-line bg-panel text-ink shadow-lg;
-  }
-  @supports (position-area: bottom) {
-    .info-popover {
-      margin: 0.5rem 0;
-      position-area: bottom span-right;
-      position-try-fallbacks: flip-block;
     }
   }
 }

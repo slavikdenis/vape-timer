@@ -8,8 +8,8 @@
   "start_url": ".",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#1a202c",
-  "theme_color": "#38a169",
+  "background_color": "#10141b",
+  "theme_color": "#10141b",
   "icons": [
     { "src": "/icons/android-icon-192x192.png", "type": "image/png", "sizes": "192x192" },
     { "src": "/icons/apple-icon-180x180.png", "type": "image/png", "sizes": "180x180" },

@@ -1,52 +1,61 @@
+import { readStored, writeStored } from '../storage.ts';
+
+export const BACKGROUNDS = ['off', 'aurora', 'embers', 'waves'] as const;
+export type Background = (typeof BACKGROUNDS)[number];
+
 export type Settings = {
-  heatingTime: number;
-  blazeTime: number;
   autoStopTime: number;
   autoStopTimer: boolean;
   screenWakeLock: boolean;
   vibrations: boolean;
+  background: Background;
 };
 
-export const DEFAULT_TIMERS = { heatingTime: 30, blazeTime: 15, autoStopTime: 300 };
-
 export const DEFAULT_SETTINGS: Settings = {
-  ...DEFAULT_TIMERS,
+  autoStopTime: 300,
   autoStopTimer: false,
   screenWakeLock: true,
   vibrations: true,
+  background: 'aurora',
 };
 
-function readStored<T extends number | boolean>(key: keyof Settings, fallback: T): T {
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return typeof stored === typeof fallback ? (stored as T) : fallback;
-  } catch {
-    return fallback;
-  }
+const isBackground = (value: unknown): value is Background => BACKGROUNDS.includes(value as Background);
+
+function read<T extends number | boolean>(key: keyof Settings, fallback: T): T {
+  const stored = readStored(key);
+  return typeof stored === typeof fallback ? (stored as T) : fallback;
 }
 
 /** One storage key per setting, in the format version 1 used, so existing users keep theirs. */
-export const loadSettings = (): Settings => ({
-  heatingTime: readStored('heatingTime', DEFAULT_SETTINGS.heatingTime),
-  blazeTime: readStored('blazeTime', DEFAULT_SETTINGS.blazeTime),
-  autoStopTime: readStored('autoStopTime', DEFAULT_SETTINGS.autoStopTime),
-  autoStopTimer: readStored('autoStopTimer', DEFAULT_SETTINGS.autoStopTimer),
-  screenWakeLock: readStored('screenWakeLock', DEFAULT_SETTINGS.screenWakeLock),
-  vibrations: readStored('vibrations', DEFAULT_SETTINGS.vibrations),
-});
+export function loadSettings(): Settings {
+  const background = readStored('background');
+  return {
+    autoStopTime: read('autoStopTime', DEFAULT_SETTINGS.autoStopTime),
+    autoStopTimer: read('autoStopTimer', DEFAULT_SETTINGS.autoStopTimer),
+    screenWakeLock: read('screenWakeLock', DEFAULT_SETTINGS.screenWakeLock),
+    vibrations: read('vibrations', DEFAULT_SETTINGS.vibrations),
+    background: isBackground(background) ? background : DEFAULT_SETTINGS.background,
+  };
+}
 
 export function saveSettings(settings: Settings) {
-  for (const [key, value] of Object.entries(settings)) {
-    localStorage.setItem(key, JSON.stringify(value));
-  }
+  for (const [key, value] of Object.entries(settings)) writeStored(key, value);
 }
 
-export function changeSettings(settings: Settings, change: Partial<Settings>): Settings {
-  const next = { ...settings, ...change };
-  return { ...next, autoStopTime: Math.max(next.autoStopTime, next.heatingTime + next.blazeTime) };
-}
+const AUTO_STOP_STEP = 30;
+const AUTO_STOP_MAX = 3600;
 
-export const hasDefaultTimers = ({ heatingTime, blazeTime, autoStopTime }: Settings) =>
-  heatingTime === DEFAULT_TIMERS.heatingTime &&
-  blazeTime === DEFAULT_TIMERS.blazeTime &&
-  autoStopTime === DEFAULT_TIMERS.autoStopTime;
+/** Auto Stop is never shorter than one full round, whatever is stored. */
+export const autoStopSeconds = (time: number, round: number) => Math.max(time, round);
+
+/** The time in use and the next ones in both directions; `null` where the limit is reached. */
+export function autoStopSteps(time: number, round: number) {
+  const current = autoStopSeconds(time, round);
+  const sooner = (Math.ceil(current / AUTO_STOP_STEP) - 1) * AUTO_STOP_STEP;
+  const later = (Math.floor(current / AUTO_STOP_STEP) + 1) * AUTO_STOP_STEP;
+  return {
+    current,
+    sooner: current > round ? Math.max(sooner, round) : null,
+    later: later <= AUTO_STOP_MAX ? later : null,
+  };
+}

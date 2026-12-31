@@ -1,11 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  DEFAULT_SETTINGS,
-  changeSettings,
-  hasDefaultTimers,
-  loadSettings,
-  saveSettings,
-} from './settings.ts';
+import { DEFAULT_SETTINGS, autoStopSteps, loadSettings, saveSettings } from './settings.ts';
 
 describe('settings', () => {
   beforeEach(() => localStorage.clear());
@@ -15,38 +9,43 @@ describe('settings', () => {
   });
 
   it('reads what version 1 of the app stored', () => {
-    localStorage.setItem('heatingTime', '35');
-    localStorage.setItem('blazeTime', '10');
+    localStorage.setItem('autoStopTime', '120');
     localStorage.setItem('autoStopTimer', 'true');
     localStorage.setItem('vibrations', 'false');
     expect(loadSettings()).toEqual({
       ...DEFAULT_SETTINGS,
-      heatingTime: 35,
-      blazeTime: 10,
+      autoStopTime: 120,
       autoStopTimer: true,
       vibrations: false,
     });
   });
 
   it('round-trips through storage', () => {
-    const settings = { ...DEFAULT_SETTINGS, heatingTime: 45, screenWakeLock: false };
+    const settings = { ...DEFAULT_SETTINGS, background: 'waves', screenWakeLock: false } as const;
     saveSettings(settings);
     expect(loadSettings()).toEqual(settings);
   });
 
   it.each(['not json', 'null', '"30"', '{}'])('falls back to the default when storage holds %s', (stored) => {
-    localStorage.setItem('heatingTime', stored);
-    expect(loadSettings().heatingTime).toBe(DEFAULT_SETTINGS.heatingTime);
+    localStorage.setItem('autoStopTime', stored);
+    expect(loadSettings().autoStopTime).toBe(DEFAULT_SETTINGS.autoStopTime);
   });
 
-  it('raises auto stop so it is never shorter than one full round', () => {
-    const settings = { ...DEFAULT_SETTINGS, heatingTime: 30, blazeTime: 15, autoStopTime: 45 };
-    expect(changeSettings(settings, { blazeTime: 20 }).autoStopTime).toBe(50);
-    expect(changeSettings(settings, { blazeTime: 10 }).autoStopTime).toBe(45);
+  it('falls back to the default for an unknown background', () => {
+    localStorage.setItem('background', '"disco"');
+    expect(loadSettings().background).toBe(DEFAULT_SETTINGS.background);
   });
+});
 
-  it('knows whether the timers are at their defaults', () => {
-    expect(hasDefaultTimers({ ...DEFAULT_SETTINGS, vibrations: false })).toBe(true);
-    expect(hasDefaultTimers({ ...DEFAULT_SETTINGS, blazeTime: 20 })).toBe(false);
+describe('autoStopSteps', () => {
+  it.each([
+    { time: 300, round: 45, current: 300, sooner: 270, later: 330 },
+    { time: 305, round: 45, current: 305, sooner: 300, later: 330 },
+    { time: 60, round: 45, current: 60, sooner: 45, later: 90 },
+    { time: 45, round: 45, current: 45, sooner: null, later: 60 },
+    { time: 30, round: 45, current: 45, sooner: null, later: 60 },
+    { time: 3600, round: 45, current: 3600, sooner: 3570, later: null },
+  ])('from $time s with rounds of $round s', ({ time, round, current, sooner, later }) => {
+    expect(autoStopSteps(time, round)).toEqual({ current, sooner, later });
   });
 });

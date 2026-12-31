@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  define: { __IS_LIVE__: process.env.VERCEL_ENV === 'production' },
   plugins: [
     react(),
     tailwindcss(),
@@ -11,7 +12,7 @@ export default defineConfig({
       registerType: 'prompt',
       manifest: false,
       workbox: {
-        globPatterns: ['**/*.{html,js,css,json,png}'],
+        globPatterns: ['**/*.{html,js,css,json,png,woff2}'],
         globIgnores: ['sw-*.js'],
         clientsClaim: true,
         cleanupOutdatedCaches: true,
