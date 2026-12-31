@@ -1,11 +1,17 @@
-import { CloverIcon, PlayIcon, SettingsIcon } from '../ui/icons.tsx';
+import { CloverIcon, FireIcon, PlayIcon, SettingsIcon, WindIcon } from '../ui/icons.tsx';
 import { type VariantProps, clock } from './model.ts';
 import { Ring } from './parts.tsx';
+
+/** `?variant=A&words` shows the phase as a word instead of an icon. */
+const hasWords = new URLSearchParams(location.search).has('words');
 
 /** A, Halo: a big ring that drains once per phase, with the countdown inside. The ring is the button. */
 export function VariantA({ app }: VariantProps) {
   const { profile, timer } = app;
   const isIdle = timer.status === 'idle';
+  const isPaused = timer.status === 'paused';
+  const word = isPaused ? 'Paused' : timer.phase === 'heat' ? 'Heating' : 'Inhale';
+  const Icon = isPaused ? PlayIcon : timer.phase === 'heat' ? FireIcon : WindIcon;
 
   return (
     <div className="va">
@@ -24,14 +30,16 @@ export function VariantA({ app }: VariantProps) {
         className="va-ring"
       >
         <Ring share={timer.share} phase={timer.phase} width={10} />
-        <span className="va-center">
+        <span className="va-center" data-words={hasWords}>
           {isIdle ? (
             <PlayIcon className="ml-2 size-16" />
           ) : (
             <>
-              <small>
-                {timer.status === 'paused' ? 'Paused' : timer.phase === 'heat' ? 'Heating' : 'Inhale'}
-              </small>
+              {hasWords ? (
+                <small className="va-phase">{word}</small>
+              ) : (
+                <Icon role="img" aria-label={word} className="va-icon" />
+              )}
               <b>{timer.left}</b>
               <small>{clock(timer.total)}</small>
             </>

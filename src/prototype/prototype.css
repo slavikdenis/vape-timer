@@ -319,18 +319,28 @@ li:not(:last-child) > .profile-row {
   container-type: inline-size;
 }
 .va-center b {
-  font-size: 42cqw;
+  font-size: 22cqw;
   line-height: 1;
-  font-weight: 200;
-  letter-spacing: -0.05em;
+  font-weight: 350;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
 .va-center small {
-  font-size: 17px;
-  opacity: 0.65;
+  font-size: 15px;
+  opacity: 0.6;
   font-variant-numeric: tabular-nums;
 }
-.va-center small:first-child {
+.va-center[data-words='true'] b {
+  font-size: 30cqw;
+  font-weight: 250;
+}
+.va-icon {
+  width: 29cqw;
+  height: 29cqw;
+  margin-bottom: 4cqw;
+  color: var(--tone);
+}
+.va-center .va-phase {
   opacity: 1;
   color: var(--tone);
 }
