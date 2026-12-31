@@ -34,17 +34,15 @@ export function VariantA({ app }: VariantProps) {
                 <PlayIcon className="ml-[3cqw] size-[28cqw]" />
               </span>
             ) : (
-              <>
-                <span className="va-pulse">
-                  <Icon className="va-icon" />
-                </span>
-                <span className="va-word">{word}</span>
-              </>
+              <span className="va-pulse">
+                <Icon className={isPaused ? 'va-icon ml-[3cqw]' : 'va-icon'} />
+              </span>
             )}
           </span>
         </button>
         {!isIdle && (
           <p className="va-times">
+            <span className="sr-only">{word}</span>
             <span>{timer.left} s left</span>
             <span>{clock(timer.total)} total</span>
           </p>
